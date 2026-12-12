@@ -3,153 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ongeza Mwanafunzi - Kaiza School</title>
+    <title>Dashboard - Kaiza School</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; padding: 20px; margin: 0; }
-        .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-        h2 { text-align: center; color: #001f5c; margin-top: 0; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { font-weight: bold; color: #333; display: block; margin-bottom: 5px; font-size: 14px; }
-        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
-        .btn-save { width: 100%; padding: 15px; background-color: #001f5c; color: white; border: 2px solid #ffcc00; border-radius: 8px; font-size: 16px; margin-top: 15px; cursor: pointer; font-weight: bold; transition: 0.3s; }
-        .btn-save:hover { background-color: #003399; }
-        .btn-save:disabled { background-color: #999; border-color: #999; cursor: not-allowed; }
-        .back-link { display: block; text-align: center; margin-top: 20px; color: #001f5c; font-weight: bold; text-decoration: none; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; margin: 0; padding: 0; padding-bottom: 80px; }
         
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
-        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: slideDown 0.3s ease-out; }
-        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .modal-header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #ffcc00; }
-        .modal-header h3 { margin: 0; font-size: 18px; font-weight: bold; }
-        .modal-header .close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
-        .modal-body { padding: 25px 20px; text-align: center; }
-        .icon-circle { width: 70px; height: 70px; border-radius: 50%; background-color: #ffe6e6; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; }
-        .icon-circle svg { width: 35px; height: 35px; fill: #ff4d4d; }
-        .icon-circle.success { background-color: #e6f9e6; }
-        .icon-circle.success svg { fill: #28a745; }
-        .modal-body h2 { color: #001f5c; font-size: 20px; margin: 0 0 10px 0; }
-        .modal-body p { color: #555; font-size: 14px; margin: 0 0 20px 0; }
-        .info-box { background-color: #e6f0ff; border-radius: 8px; padding: 12px; display: flex; text-align: left; margin-bottom: 20px; }
-        .info-box p { color: #0056b3; margin: 0; font-size: 13px; font-style: italic; }
-        .btn-modal { background-color: #001f5c; color: white; border: 3px solid #ffcc00; padding: 12px 30px; border-radius: 30px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
+        .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #ffcc00; border-radius: 0 0 20px 20px; }
+        .header .school-info h2 { margin: 0; font-size: 16px; font-weight: bold; }
+        .header .school-info p { margin: 2px 0 0 0; font-size: 12px; color: #ffcc00; font-style: italic; }
+        .header .profile-pic { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #ffcc00; background-color: #fff; display: flex; justify-content: center; align-items: center; color: #001f5c; font-weight: bold; font-size: 20px; }
+
+        .welcome { text-align: center; margin: 20px 0; }
+        .welcome h2 { color: #001f5c; margin: 0; font-size: 22px; }
+        .welcome p { color: #666; margin: 5px 0 0 0; font-size: 14px; font-style: italic; }
+
+        .stats-card { background: white; margin: 0 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        .stats-top { background: #fdfaf0; padding: 15px; display: flex; justify-content: center; align-items: center; border-bottom: 1px solid #eee; }
+        .stats-top h3 { margin: 0; color: #001f5c; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        .stats-top .number { background: #ffcc00; color: #001f5c; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 20px; }
+        
+        .stats-bottom { display: flex; padding: 15px; }
+        .stats-half { flex: 1; text-align: center; }
+        .stats-half:first-child { border-right: 1px solid #eee; }
+        .stats-half p { margin: 0; color: #666; font-size: 13px; font-weight: bold; }
+        .stats-half h4 { margin: 5px 0 0 0; color: #001f5c; font-size: 22px; }
+        .boys-icon { color: #0056b3; }
+        .girls-icon { color: #e83e8c; }
+
+        /* VITUFE VYA KAZI (Action Buttons) */
+        .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; }
+        .action-btn { padding: 15px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-decoration: none; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .action-btn:active { transform: scale(0.95); }
+        .action-btn .text h3 { margin: 0; font-size: 15px; }
+        .action-btn .text p { margin: 2px 0 0 0; font-size: 11px; opacity: 0.8; }
+        .action-btn .icon { font-size: 24px; }
+        
+        .btn-blue { background-color: #001f5c; color: white; }
+        .btn-yellow { background-color: #ffcc00; color: #001f5c; }
+
+        .mini-actions { display: flex; gap: 10px; padding: 0 20px 20px 20px; }
+        .mini-btn { flex: 1; background: white; border: 1px solid #001f5c; color: #001f5c; padding: 10px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: bold; display: flex; justify-content: center; align-items: center; gap: 5px; cursor: pointer; }
+
+        .notifications { background: white; margin: 0 20px 20px 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; }
+        .notif-header { background: #001f5c; color: white; padding: 10px 15px; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .notif-item { padding: 12px 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-time { font-size: 11px; background: #e6f0ff; color: #0056b3; padding: 3px 8px; border-radius: 10px; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #001f5c; display: flex; justify-content: space-around; padding: 10px 0; border-top: 3px solid #ffcc00; border-radius: 20px 20px 0 0; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #8899bb; text-decoration: none; font-size: 11px; cursor: pointer; }
+        .nav-item.active { color: #ffcc00; }
+        .nav-item i { font-size: 20px; margin-bottom: 3px; }
     </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-<div class="container">
-    <h2>Ongeza Mwanafunzi</h2>
-    <div class="form-group">
-        <label>Jina Kamili la Mwanafunzi:</label>
-        <input type="text" id="studentName" placeholder="Mfano: Abigael Mbona Charles">
-    </div>
-    <div class="form-group">
-        <label>Jinsia:</label>
-        <select id="studentGender">
-            <option value="F">Mwanamke (Girl)</option>
-            <option value="M">Mwanaume (Boy)</option>
-        </select>
-    </div>
-    <div class="form-group">
-        <label>Kidato (Darasa):</label>
-        <select id="studentClass">
-            <option value="FormOne">Form One</option>
-            <option value="FormTwo">Form Two</option>
-            <option value="FormThree">Form Three</option>
-            <option value="FormFour">Form Four</option>
-        </select>
-    </div>
-    <div class="form-group">
-        <label>Mkondo:</label>
-        <select id="studentStream">
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="C">C</option>
-        </select>
-    </div>
-    <button class="btn-save" id="btnSave" onclick="saveStudent()">HIFADHI MWANAFUNZI</button>
-    <a href="dashboard.html" class="back-link">← Rudi Kwenye Dashboard</a>
-</div>
-<div id="systemModal" class="modal-overlay">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3 id="modalTitle">Taarifa</h3>
-            <button class="close-btn" onclick="hideModal()">&times;</button>
-        </div>
-        <div class="modal-body">
-            <div class="icon-circle" id="modalIconCircle">
-                <svg id="iconError" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-                <svg id="iconSuccess" style="display:none;" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            </div>
-            <h2 id="modalHeading">Kuna kosa!</h2>
-            <p id="modalMessage">Maelezo yataonekana hapa.</p>
-            <div class="info-box"><span>ℹ️</span><p id="modalInfoText">Tafadhali wasiliana na msimamizi.</p></div>
-            <button class="btn-modal" onclick="hideModal()">✔ Sawa</button>
-        </div>
-    </div>
-</div>
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-    
-    const firebaseConfig = {
-        apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk",
-        authDomain: "kaiza-school-management.firebaseapp.com",
-        projectId: "kaiza-school-management",
-        storageBucket: "kaiza-school-management.firebasestorage.app",
-        messagingSenderId: "899304395068",
-        appId: "1:899304395068:web:bd50691eaf4a56225b4e39"
-    };
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
 
-    window.showModal = function(title, message, isSuccess = false, infoText = "") {
-        document.getElementById('modalTitle').innerText = title;
-        document.getElementById('modalMessage').innerText = message;
-        document.getElementById('modalInfoText').innerText = infoText || "Tafadhali wasiliana na msimamizi.";
-        const circle = document.getElementById('modalIconCircle');
-        if(isSuccess) {
-            circle.className = 'icon-circle success';
-            document.getElementById('iconError').style.display = 'none';
-            document.getElementById('iconSuccess').style.display = 'block';
-            document.getElementById('modalHeading').innerText = "Mafanikio!";
-        } else {
-            circle.className = 'icon-circle';
-            document.getElementById('iconError').style.display = 'block';
-            document.getElementById('iconSuccess').style.display = 'none';
-            document.getElementById('modalHeading').innerText = "Kuna kosa limetokea!";
+    <div class="header">
+        <div class="school-info">
+            <h2 id="schoolName">KAIZA SCHOOL</h2>
+            <p>Pamoja Tunajenga Mafanikio</p>
+        </div>
+        <div class="profile-pic" id="profileInitial">A</div>
+    </div>
+
+    <div class="welcome">
+        <h2 id="welcomeName">Karibu, Mwalimu</h2>
+        <p>Nafasi yako ya kujifunza na kufundisha...</p>
+    </div>
+
+    <div class="stats-card">
+        <div class="stats-top">
+            <h3><i class="fa-solid fa-users"></i> Total Students: <span class="number" id="totalStudents">0</span></h3>
+        </div>
+        <div class="stats-bottom">
+            <div class="stats-half">
+                <i class="fa-solid fa-person boys-icon" style="font-size:24px;"></i>
+                <p>Wavulana (Boys)</p>
+                <h4 id="boysCount">0</h4>
+            </div>
+            <div class="stats-half">
+                <i class="fa-solid fa-person-dress girls-icon" style="font-size:24px;"></i>
+                <p>Wasichana (Girls)</p>
+                <h4 id="girlsCount">0</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- VITUFE VYA KAZI -->
+    <div class="actions-grid">
+        <!-- Kitufe cha Kujaza Alama -->
+        <a href="#" class="action-btn btn-blue">
+            <div class="text"><h3>Jaza Alama</h3><p>Enter Scores</p></div>
+            <i class="fa-solid fa-pen-to-square icon"></i>
+        </a>
+        
+        <!-- Kitufe cha Kuangalia Wanafunzi (Hiki ndio ulichokosa) -->
+        <a href="students.html" class="action-btn btn-yellow">
+            <div class="text"><h3>Angalia Wanafunzi</h3><p>View Students</p></div>
+            <i class="fa-solid fa-users-viewfinder icon"></i>
+        </a>
+        
+        <!-- Kitufe cha Kuongeza Mwanafunzi -->
+        <a href="add_student.html" class="action-btn btn-yellow">
+            <div class="text"><h3>Ongeza Mwanafunzi</h3><p>Add Student</p></div>
+            <i class="fa-solid fa-user-plus icon"></i>
+        </a>
+        
+        <!-- Kitufe cha Maendeleo -->
+        <a href="#" class="action-btn btn-blue">
+            <div class="text"><h3>Maendeleo</h3><p>Dashboard</p></div>
+            <i class="fa-solid fa-chart-line icon"></i>
+        </a>
+    </div>
+
+    <div class="mini-actions">
+        <div class="mini-btn"><i class="fa-solid fa-calendar-days"></i> ICAL</div>
+        <div class="mini-btn"><i class="fa-solid fa-file-excel" style="color: #28a745;"></i> Export</div>
+        <div class="mini-btn"><i class="fa-solid fa-file-import" style="color: #0056b3;"></i> Import</div>
+    </div>
+
+    <div class="notifications">
+        <div class="notif-header"><i class="fa-solid fa-bullhorn"></i> Taarifa za Hivi Punde</div>
+        <div class="notif-item">
+            <span><i class="fa-solid fa-circle-info" style="color: #0056b3;"></i> Form One Business Studies is pending</span>
+            <span class="notif-time">Leo</span>
+        </div>
+        <div class="notif-item">
+            <span><i class="fa-solid fa-circle-check" style="color: #28a745;"></i> Matokeo ya Form Four yamejazwa</span>
+            <span class="notif-time">Jana</span>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <i class="fa-solid fa-house"></i>
+            <span>Nyumbani</span>
+        </div>
+        <div class="nav-item">
+            <i class="fa-solid fa-chart-simple"></i>
+            <span>Ripoti</span>
+        </div>
+        <div class="nav-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Mipangilio</span>
+        </div>
+        <div class="nav-item" onclick="logout()">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Toka</span>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk",
+            authDomain: "kaiza-school-management.firebaseapp.com",
+            projectId: "kaiza-school-management",
+            storageBucket: "kaiza-school-management.firebasestorage.app",
+            messagingSenderId: "899304395068",
+            appId: "1:899304395068:web:bd50691eaf4a56225b4e39"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const jina = localStorage.getItem('jinaMwalimu') || "Mwalimu";
+                document.getElementById('welcomeName').innerText = `Karibu, ${jina}`;
+                document.getElementById('profileInitial').innerText = jina.charAt(0).toUpperCase();
+
+                const schoolDoc = await getDoc(doc(db, "settings", "general"));
+                if (schoolDoc.exists()) {
+                    document.getElementById('schoolName').innerText = schoolDoc.data().schoolName;
+                }
+                loadStudentStats();
+            } else {
+                window.location.href = "index.html"; 
+            }
+        });
+
+        async function loadStudentStats() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "students"));
+                let total = querySnapshot.size;
+                let boys = 0;
+                let girls = 0;
+
+                querySnapshot.forEach((doc) => {
+                    const student = doc.data();
+                    if(student.jinsia === 'M') boys++;
+                    if(student.jinsia === 'F') girls++;
+                });
+
+                document.getElementById('totalStudents').innerText = total;
+                document.getElementById('boysCount').innerText = boys;
+                document.getElementById('girlsCount').innerText = girls;
+            } catch (e) {
+                console.log("Hakuna wanafunzi au kuna kosa: ", e);
+            }
         }
-        document.getElementById('systemModal').style.display = 'flex';
-    }
-    window.hideModal = function() { document.getElementById('systemModal').style.display = 'none'; }
-    
-    window.saveStudent = async function() {
-        const name = document.getElementById('studentName').value.trim();
-        const gender = document.getElementById('studentGender').value;
-        const studentClass = document.getElementById('studentClass').value;
-        const stream = document.getElementById('studentStream').value;
-        const btn = document.getElementById('btnSave');
-        
-        if(!name) { showModal("Jina Linahitajika", "Tafadhali weka jina la mwanafunzi."); return; }
-        
-        btn.innerText = "Inahifadhi..."; btn.disabled = true;
-        try {
-            const studentsRef = collection(db, "students");
-            // Tunahifadhi tu data. Hatuna kuweka regNo hapa.
-            await addDoc(studentsRef, {
-                jina: name, 
-                jinsia: gender, 
-                kidato: studentClass, 
-                mkondo: stream, 
-                tarehe: new Date().toISOString()
+
+        window.logout = function() {
+            signOut(auth).then(() => {
+                localStorage.clear();
+                window.location.href = "index.html"; 
             });
-            
-            showModal("Mafanikio", `Mwanafunzi ${name} ameongezwa kikamilifu.`, true, `Namba yake ya usajili itaonekana kwenye orodha kulingana na mpangilio.`);
-            document.getElementById('studentName').value = "";
-            btn.innerText = "HIFADHI MWANAFUNZI"; btn.disabled = false;
-        } catch (error) {
-            showModal("Kosa la Mfumo", error.message);
-            btn.innerText = "HIFADHI MWANAFUNZI"; btn.disabled = false;
         }
-    }
-</script>
+    </script>
 </body>
 </html>
