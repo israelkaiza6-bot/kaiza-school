@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jisajili - Kaiza School Management</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; padding: 20px; margin: 0; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #001f5c; margin-top: 0; }
+        label { font-weight: bold; margin-top: 15px; display: block; color: #333; font-size: 14px; }
+        input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        .subject-group { border: 1px solid #ddd; padding: 15px; margin-top: 15px; border-radius: 8px; background: #fafafa; }
+        .subject-group h4 { margin: 0 0 10px 0; color: #001f5c; font-size: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .checkbox-item { display: flex; align-items: center; margin-bottom: 8px; }
+        .checkbox-item input { margin-right: 10px; transform: scale(1.2); }
+        .checkbox-item label { font-weight: normal; margin: 0; font-size: 14px; }
+        .taken-label { color: #d9534f; font-size: 12px; font-weight: bold; margin-left: 5px; font-style: italic; }
+        .taken-checkbox { opacity: 0.5; }
+        button.btn-main { width: 100%; padding: 15px; background-color: #001f5c; color: white; border: none; border-radius: 8px; font-size: 16px; margin-top: 25px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button.btn-main:disabled { background-color: #999; cursor: not-allowed; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #ffcc00; }
+        .modal-header .close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+        .modal-body { padding: 25px 20px; text-align: center; }
+        .icon-circle { width: 70px; height: 70px; border-radius: 50%; background-color: #ffe6e6; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; }
+        .icon-circle svg { width: 35px; height: 35px; fill: #ff4d4d; }
+        .modal-body h2 { color: #001f5c; font-size: 20px; margin: 0 0 10px 0; }
+        .modal-body p { color: #555; font-size: 14px; margin: 0 0 20px 0; }
+        .info-box { background-color: #e6f0ff; border-radius: 8px; padding: 12px; display: flex; text-align: left; margin-bottom: 20px; }
+        .info-box p { color: #0056b3; margin: 0; font-size: 13px; font-style: italic; }
+        .btn-modal { background-color: #001f5c; color: white; border: 3px solid #ffcc00; padding: 12px 30px; border-radius: 30px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Jisajili Mwalimu</h2>
+    <label>Jina Lako Kamili:</label>
+    <input type="text" id="regName" placeholder="Mfano: Israel Kaiza">
+    <label>Email Yako:</label>
+    <input type="email" id="regEmail" placeholder="Mfano: israel@gmail.com">
+    <label>Neno la Siri:</label>
+    <input type="password" id="regPassword" placeholder="Weka neno la siri">
+    
+    <div id="loadingSubjects" style="text-align:center; margin-top:20px; color:#666;">Inatafuta masomo yaliyopo...</div>
+    <div id="classes-container" style="display:none;"></div>
+    
+    <button class="btn-main" onclick="registerTeacher()" id="btnRegister" disabled>KAMILISHA USAJILI</button>
+</div>
+
+<div id="systemModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Taarifa</h3>
+            <button class="close-btn" onclick="hideModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="icon-circle" id="modalIconCircle">
+                <svg id="iconError" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </div>
+            <h2 id="modalHeading">Kuna kosa limetokea!</h2>
+            <p id="modalMessage">Maelezo yataonekana hapa.</p>
+            <div class="info-box"><span>ℹ️</span><p id="modalInfoText">Tafadhali wasiliana na msimamizi.</p></div>
+            <button class="btn-modal" onclick="hideModal()">✔ Sawa</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk",
+        authDomain: "kaiza-school-management.firebaseapp.com",
+        projectId: "kaiza-school-management",
+        storageBucket: "kaiza-school-management.firebasestorage.app",
+        messagingSenderId: "899304395068",
+        appId: "1:899304395068:web:bd50691eaf4a56225b4e39"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const CLASSES = ["FormOne", "FormTwo", "FormThree", "FormFour"];
+    const SUBJECTS = ["Business Studies", "Geography", "Kiswahili", "Mathematics", "English", "Civics/HTM", "History", "Physics", "Chemistry", "Biology", "EDK"];
+    let takenSubjectsMap = {};
+
+    window.showModal = function(title, message, isSuccess = false, infoText = "") {
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalMessage').innerText = message;
+        document.getElementById('modalInfoText').innerText = infoText || "Tafadhali wasiliana na msimamizi au jaribu tena baadaye.";
+        document.getElementById('systemModal').style.display = 'flex';
+        if(isSuccess){
+            document.getElementById('modalHeading').innerText = "Mafanikio!";
+            document.getElementById('iconError').style.fill = "#28a745"; 
+        }
+    }
+    window.hideModal = function() { document.getElementById('systemModal').style.display = 'none'; }
+
+    async function checkTakenSubjects() {
+        try {
+            const usersRef = collection(db, "users");
+            const snapshot = await getDocs(usersRef);
+            
+            snapshot.forEach((doc) => {
+                const user = doc.data();
+                if (user.masomo) {
+                    for (const kidato in user.masomo) {
+                        user.masomo[kidato].forEach(somo => {
+                            const key = `${kidato}_${somo.replace(/\s+/g, '')}`;
+                            takenSubjectsMap[key] = user.jina; 
+                        });
+                    }
+                }
+            });
+            buildSubjectUI(); 
+        } catch (error) {
+            console.error("Kosa la kuangalia masomo: ", error);
+            // Kama imeshindwa kusoma, bado tunajenga UI ili mtu asikwame
+            document.getElementById('loadingSubjects').innerText = "Imeshindwa kuangalia masomo yaliyochukuliwa (Tatizo la mtandao)";
+            buildSubjectUI(); 
+        }
+    }
+
+    function buildSubjectUI() {
+        document.getElementById('loadingSubjects').style.display = 'none';
+        const classesContainer = document.getElementById('classes-container');
+        classesContainer.style.display = 'block';
+
+        CLASSES.forEach((kidato) => {
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'subject-group';
+            groupDiv.innerHTML = `<h4>${kidato} - Chagua Masomo:</h4>`;
+            SUBJECTS.forEach((somo) => {
+                const uniqueId = `${kidato}_${somo.replace(/\s+/g, '')}`;
+                const isTaken = takenSubjectsMap[uniqueId] ? true : false;
+                const teacherName = takenSubjectsMap[uniqueId] || "";
+                const checkDiv = document.createElement('div');
+                checkDiv.className = 'checkbox-item';
+                checkDiv.innerHTML = `
+                    <input type="checkbox" id="${uniqueId}" value="${somo}" class="subject-checkbox ${isTaken ? 'taken-checkbox' : ''}" data-class="${kidato}" ${isTaken ? 'disabled' : ''}>
+                    <label for="${uniqueId}">${somo} ${isTaken ? `<span class="taken-label">(${teacherName})</span>` : ''}</label>
+                `;
+                groupDiv.appendChild(checkDiv);
+            });
+            classesContainer.appendChild(groupDiv);
+        });
+        document.getElementById('btnRegister').disabled = false;
+    }
+
+    checkTakenSubjects();
+
+    window.registerTeacher = async function() {
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const btn = document.getElementById('btnRegister');
+
+        if(!name || !email || !password) { showModal("Taarifa Haijakamilika", "Tafadhali jaza Jina, Email na Neno la Siri."); return; }
+        if(password.length < 6) { showModal("Neno la Siri Fupi", "Neno la siri linatakiwa liwe na herufi 6 au zaidi."); return; }
+
+        let assignedSubjects = {};
+        document.querySelectorAll('.subject-checkbox:checked').forEach((checkbox) => {
+            const kidato = checkbox.getAttribute('data-class');
+            const somo = checkbox.value;
+            if (!assignedSubjects[kidato]) { assignedSubjects[kidato] = []; }
+            assignedSubjects[kidato].push(somo);
+        });
+
+        if(Object.keys(assignedSubjects).length === 0) { showModal("Masomo Hayajachaguliwa", "Tafadhali chagua angalau somo moja unalofundisha."); return; }
+
+        btn.innerText = "Inatuma..."; btn.disabled = true;
+
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            const usersRef = collection(db, "users");
+            const snapshot = await getDocs(usersRef);
+            let userRole = snapshot.empty ? "Admin" : "Mwalimu";
+
+            await setDoc(doc(db, "users", user.uid), {
+                jina: name, email: email, role: userRole, masomo: assignedSubjects, tareheYaKujiunga: new Date().toISOString()
+            });
+
+            showModal("Usajili Umefanikiwa", `Hongera ${name}! Akaunti yako imeundwa. Wewe ni ${userRole}.`, true, "Sasa unaweza kuingia kwenye mfumo.");
+            setTimeout(() => { window.location.href = "login.html"; }, 3000);
+
+        } catch (error) {
+            if(error.code === 'auth/email-already-in-use') { showModal("Email Imetumika", "Hii email tayari imetumika. Tumia email nyingine."); } 
+            else { showModal("Kosa la Mfumo", error.message); }
+            btn.innerText = "KAMILISHA USAJILI"; btn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>
