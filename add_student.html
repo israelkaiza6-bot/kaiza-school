@@ -15,8 +15,7 @@
         .btn-save:hover { background-color: #003399; }
         .btn-save:disabled { background-color: #999; border-color: #999; cursor: not-allowed; }
         .back-link { display: block; text-align: center; margin-top: 20px; color: #001f5c; font-weight: bold; text-decoration: none; }
-
-        /* Pop-up (Modal) */
+        
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
         .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: slideDown 0.3s ease-out; }
         @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -36,23 +35,19 @@
     </style>
 </head>
 <body>
-
 <div class="container">
     <h2>Ongeza Mwanafunzi</h2>
-    
     <div class="form-group">
         <label>Jina Kamili la Mwanafunzi:</label>
         <input type="text" id="studentName" placeholder="Mfano: Abigael Mbona Charles">
     </div>
-
     <div class="form-group">
         <label>Jinsia:</label>
         <select id="studentGender">
-            <option value="M">Mwanaume (Boy)</option>
             <option value="F">Mwanamke (Girl)</option>
+            <option value="M">Mwanaume (Boy)</option>
         </select>
     </div>
-
     <div class="form-group">
         <label>Kidato (Darasa):</label>
         <select id="studentClass">
@@ -62,7 +57,6 @@
             <option value="FormFour">Form Four</option>
         </select>
     </div>
-
     <div class="form-group">
         <label>Mkondo:</label>
         <select id="studentStream">
@@ -71,12 +65,9 @@
             <option value="C">C</option>
         </select>
     </div>
-
     <button class="btn-save" id="btnSave" onclick="saveStudent()">HIFADHI MWANAFUNZI</button>
     <a href="dashboard.html" class="back-link">← Rudi Kwenye Dashboard</a>
 </div>
-
-<!-- Modal -->
 <div id="systemModal" class="modal-overlay">
     <div class="modal-content">
         <div class="modal-header">
@@ -95,11 +86,10 @@
         </div>
     </div>
 </div>
-
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+    
     const firebaseConfig = {
         apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk",
         authDomain: "kaiza-school-management.firebaseapp.com",
@@ -108,7 +98,6 @@
         messagingSenderId: "899304395068",
         appId: "1:899304395068:web:bd50691eaf4a56225b4e39"
     };
-
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -116,7 +105,6 @@
         document.getElementById('modalTitle').innerText = title;
         document.getElementById('modalMessage').innerText = message;
         document.getElementById('modalInfoText').innerText = infoText || "Tafadhali wasiliana na msimamizi.";
-        
         const circle = document.getElementById('modalIconCircle');
         if(isSuccess) {
             circle.className = 'icon-circle success';
@@ -132,53 +120,32 @@
         document.getElementById('systemModal').style.display = 'flex';
     }
     window.hideModal = function() { document.getElementById('systemModal').style.display = 'none'; }
-
+    
     window.saveStudent = async function() {
         const name = document.getElementById('studentName').value.trim();
         const gender = document.getElementById('studentGender').value;
         const studentClass = document.getElementById('studentClass').value;
         const stream = document.getElementById('studentStream').value;
         const btn = document.getElementById('btnSave');
-
+        
         if(!name) { showModal("Jina Linahitajika", "Tafadhali weka jina la mwanafunzi."); return; }
-
+        
         btn.innerText = "Inahifadhi..."; btn.disabled = true;
-
         try {
-            // 1. Pata Namba ya Usajili ya Shule (Mfano S.4711)
-            let schoolRegNo = "S.0000";
-            const settingsDoc = await getDoc(doc(db, "settings", "general"));
-            if (settingsDoc.exists()) {
-                schoolRegNo = settingsDoc.data().schoolRegNo;
-            }
-
-            // 2. Hesabu Wanafunzi Waliopo ili tupate namba inayofuata
             const studentsRef = collection(db, "students");
-            const snapshot = await getDocs(studentsRef);
-            let nextNumber = snapshot.size + 1;
-            
-            // Tengeneza namba kama S.4711-0001
-            let formattedNumber = nextNumber.toString().padStart(4, '0');
-            let regNumber = `${schoolRegNo}-${formattedNumber}`;
-
-            // 3. Hifadhi kwenye Database
+            // Tunahifadhi tu data. Hatuna kuweka regNo hapa.
             await addDoc(studentsRef, {
-                jina: name,
-                jinsia: gender,
-                kidato: studentClass,
-                mkondo: stream,
-                regNo: regNumber,
+                jina: name, 
+                jinsia: gender, 
+                kidato: studentClass, 
+                mkondo: stream, 
                 tarehe: new Date().toISOString()
             });
-
-            showModal("Mafanikio", `Mwanafunzi ${name} ameongezwa kikamilifu.`, true, `Namba yake ya usajili ni: ${regNumber}`);
             
-            // Safisha fomu
+            showModal("Mafanikio", `Mwanafunzi ${name} ameongezwa kikamilifu.`, true, `Namba yake ya usajili itaonekana kwenye orodha kulingana na mpangilio.`);
             document.getElementById('studentName').value = "";
             btn.innerText = "HIFADHI MWANAFUNZI"; btn.disabled = false;
-
         } catch (error) {
-            console.error(error);
             showModal("Kosa la Mfumo", error.message);
             btn.innerText = "HIFADHI MWANAFUNZI"; btn.disabled = false;
         }
