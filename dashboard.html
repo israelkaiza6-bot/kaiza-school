@@ -29,7 +29,6 @@
         .boys-icon { color: #0056b3; }
         .girls-icon { color: #e83e8c; }
 
-        /* VITUFE VYA KAZI (Action Buttons) */
         .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; }
         .action-btn { padding: 15px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-decoration: none; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
         .action-btn:active { transform: scale(0.95); }
@@ -89,29 +88,29 @@
         </div>
     </div>
 
-    <!-- VITUFE VYA KAZI -->
+    <!-- VITUFE VYA KAZI VIMEUNGANISHWA VYOTE HAPA -->
     <div class="actions-grid">
-        <!-- Kitufe cha Kujaza Alama -->
-        <a href="#" class="action-btn btn-blue">
+        <!-- Kitufe cha Kujaza Alama (Inaenda enter_scores.html) -->
+        <a href="enter_scores.html" class="action-btn btn-blue">
             <div class="text"><h3>Jaza Alama</h3><p>Enter Scores</p></div>
             <i class="fa-solid fa-pen-to-square icon"></i>
         </a>
         
-        <!-- Kitufe cha Kuangalia Wanafunzi (Hiki ndio ulichokosa) -->
+        <!-- Kitufe cha Kuangalia Wanafunzi (Inaenda students.html) -->
         <a href="students.html" class="action-btn btn-yellow">
             <div class="text"><h3>Angalia Wanafunzi</h3><p>View Students</p></div>
             <i class="fa-solid fa-users-viewfinder icon"></i>
         </a>
         
-        <!-- Kitufe cha Kuongeza Mwanafunzi -->
+        <!-- Kitufe cha Kuongeza Mwanafunzi (Inaenda add_student.html) -->
         <a href="add_student.html" class="action-btn btn-yellow">
             <div class="text"><h3>Ongeza Mwanafunzi</h3><p>Add Student</p></div>
             <i class="fa-solid fa-user-plus icon"></i>
         </a>
         
-        <!-- Kitufe cha Maendeleo -->
-        <a href="#" class="action-btn btn-blue">
-            <div class="text"><h3>Maendeleo</h3><p>Dashboard</p></div>
+        <!-- Kitufe cha Maendeleo (Tutakitengenezea ukurasa wa reports.html baadaye) -->
+        <a href="reports.html" class="action-btn btn-blue">
+            <div class="text"><h3>Maendeleo / Ripoti</h3><p>Reports</p></div>
             <i class="fa-solid fa-chart-line icon"></i>
         </a>
     </div>
@@ -125,28 +124,25 @@
     <div class="notifications">
         <div class="notif-header"><i class="fa-solid fa-bullhorn"></i> Taarifa za Hivi Punde</div>
         <div class="notif-item">
-            <span><i class="fa-solid fa-circle-info" style="color: #0056b3;"></i> Form One Business Studies is pending</span>
+            <span><i class="fa-solid fa-circle-info" style="color: #0056b3;"></i> Karibu kwenye mfumo mpya wa Kaiza.</span>
             <span class="notif-time">Leo</span>
-        </div>
-        <div class="notif-item">
-            <span><i class="fa-solid fa-circle-check" style="color: #28a745;"></i> Matokeo ya Form Four yamejazwa</span>
-            <span class="notif-time">Jana</span>
         </div>
     </div>
 
+    <!-- BOTTOM NAV VIMEUNGANISHWA -->
     <div class="bottom-nav">
         <div class="nav-item active">
             <i class="fa-solid fa-house"></i>
             <span>Nyumbani</span>
         </div>
-        <div class="nav-item">
+        <a href="reports.html" class="nav-item">
             <i class="fa-solid fa-chart-simple"></i>
             <span>Ripoti</span>
-        </div>
-        <div class="nav-item">
+        </a>
+        <a href="tools.html" class="nav-item">
             <i class="fa-solid fa-gear"></i>
             <span>Mipangilio</span>
-        </div>
+        </a>
         <div class="nav-item" onclick="logout()">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
             <span>Toka</span>
