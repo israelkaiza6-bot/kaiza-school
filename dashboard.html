@@ -99,14 +99,14 @@
         </div>
     </div>
 
-    <!-- Action Grid -->
+    <!-- Action Grid (HAPA NDIPO NIMEUNGANISHA LINK) -->
     <div class="actions-grid">
         <a href="#" class="action-btn btn-blue">
             <div class="text"><h3>Jaza Alama</h3><p>Enter Scores</p></div>
             <i class="fa-solid fa-pen-to-square icon"></i>
         </a>
-        <a href="#" class="action-btn btn-yellow">
-            <div class="text"><h3>Angalia Matokeo</h3><p>View Results</p></div>
+        <a href="students.html" class="action-btn btn-yellow">
+            <div class="text"><h3>Angalia Wanafunzi</h3><p>View Students</p></div>
             <i class="fa-solid fa-file-lines icon"></i>
         </a>
         <a href="add_student.html" class="action-btn btn-yellow">
@@ -177,27 +177,19 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Ulinzi: Angalia kama mtumiaji ameingia
         onAuthStateChanged(auth, async (user) => {
             if (user) {
-                // Mtu ameingia. Chukua jina lake kutoka kumbukumbu
                 const jina = localStorage.getItem('jinaMwalimu') || "Mwalimu";
                 document.getElementById('welcomeName').innerText = `Karibu, ${jina}`;
                 document.getElementById('profileInitial').innerText = jina.charAt(0).toUpperCase();
 
-                // Chukua jina la shule
                 const schoolDoc = await getDoc(doc(db, "settings", "general"));
                 if (schoolDoc.exists()) {
                     document.getElementById('schoolName').innerText = schoolDoc.data().schoolName;
                 }
-
-                // Hesabu wanafunzi (Tutaunganisha hii vizuri baadaye)
-                // Kwa sasa tunaweka namba za majaribio kwa sababu collection ya wanafunzi iko tupu
                 loadStudentStats();
-
             } else {
-                // Kama hajaingia, mpeleke kwenye login
-                window.location.href = "login.html";
+                window.location.href = "index.html"; // Imeelekezwa kwenye index.html
             }
         });
 
@@ -210,22 +202,22 @@
 
                 querySnapshot.forEach((doc) => {
                     const student = doc.data();
-                    if(student.jinsia === 'M' || student.jinsia === 'Boy' || student.jinsia === 'Mwanaume') boys++;
-                    if(student.jinsia === 'F' || student.jinsia === 'Girl' || student.jinsia === 'Mwanamke') girls++;
+                    if(student.jinsia === 'M') boys++;
+                    if(student.jinsia === 'F') girls++;
                 });
 
                 document.getElementById('totalStudents').innerText = total;
                 document.getElementById('boysCount').innerText = boys;
                 document.getElementById('girlsCount').innerText = girls;
             } catch (e) {
-                console.log("Hakuna wanafunzi bado au kuna kosa: ", e);
+                console.log("Hakuna wanafunzi au kuna kosa: ", e);
             }
         }
 
         window.logout = function() {
             signOut(auth).then(() => {
                 localStorage.clear();
-                window.location.href = "login.html";
+                window.location.href = "index.html"; // Imeelekezwa kwenye index.html
             });
         }
     </script>
