@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orodha ya Wanafunzi - Kaiza School</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; padding: 20px; margin: 0; padding-bottom: 80px; }
+        .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; margin-bottom: 20px; }
+        .header h2 { margin: 0; font-size: 18px; }
+        .header a { color: #ffcc00; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .student-card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #001f5c; }
+        .student-info h3 { margin: 0 0 5px 0; color: #001f5c; font-size: 16px; }
+        .student-info p { margin: 0; font-size: 13px; color: #666; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-right: 5px; margin-top: 5px; }
+        .badge-f { background-color: #fce4ec; color: #c2185b; }
+        .badge-m { background-color: #e3f2fd; color: #1976d2; }
+        .badge-class { background-color: #f5f5f5; color: #333; border: 1px solid #ddd; }
+        .btn-delete { background-color: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 18px; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; justify-content: space-between; border-bottom: 3px solid #ffcc00; }
+        .modal-header .close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+        .modal-body { padding: 25px 20px; text-align: center; }
+        .icon-circle { width: 70px; height: 70px; border-radius: 50%; background-color: #ffe6e6; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; }
+        .icon-circle svg { width: 35px; height: 35px; fill: #ff4d4d; }
+        .modal-body h2 { color: #001f5c; font-size: 20px; margin: 0 0 10px 0; }
+        .modal-body p { color: #555; font-size: 14px; margin: 0 0 20px 0; }
+        .btn-group { display: flex; gap: 10px; }
+        .btn-cancel { flex: 1; padding: 12px; background: #e0e0e0; color: #333; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-confirm-delete { flex: 1; padding: 12px; background: #d32f2f; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .loading-text { text-align: center; color: #666; margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Orodha ya Wanafunzi</h2>
+        <a href="dashboard.html">← Dashboard</a>
+    </div>
+    <div id="loading" class="loading-text">Inapakia wanafunzi...</div>
+    <div id="studentsList"></div>
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Futa Mwanafunzi</h3>
+                <button class="close-btn" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div>
+                <h2>Una uhakika?</h2>
+                <p>Unakaribia kumfuta mwanafunzi <b id="deleteNameDisplay"></b>.</p>
+                <div class="btn-group">
+                    <button class="btn-cancel" onclick="closeDeleteModal()">Ghairi</button>
+                    <button class="btn-confirm-delete" id="btnConfirmDelete">Ndio, Futa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk",
+            authDomain: "kaiza-school-management.firebaseapp.com",
+            projectId: "kaiza-school-management",
+            storageBucket: "kaiza-school-management.firebasestorage.app",
+            messagingSenderId: "899304395068",
+            appId: "1:899304395068:web:bd50691eaf4a56225b4e39"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        let studentIdToDelete = null;
+        async function loadStudents() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "students"));
+                let studentsArray = [];
+                querySnapshot.forEach((doc) => { studentsArray.push({ id: doc.id, ...doc.data() }); });
+                studentsArray.sort((a, b) => {
+                    if (a.kidato !== b.kidato) return a.kidato.localeCompare(b.kidato);
+                    if (a.jinsia !== b.jinsia) return a.jinsia === 'F' ? -1 : 1;
+                    return a.jina.localeCompare(b.jina);
+                });
+                renderStudents(studentsArray);
+            } catch (error) {
+                document.getElementById('loading').innerText = "Imeshindwa kupata orodha.";
+            }
+        }
+        function renderStudents(students) {
+            document.getElementById('loading').style.display = 'none';
+            const listContainer = document.getElementById('studentsList');
+            listContainer.innerHTML = "";
+            if (students.length === 0) {
+                listContainer.innerHTML = "<p style='text-align:center; color:#666;'>Hakuna wanafunzi.</p>";
+                return;
+            }
+            students.forEach((student) => {
+                const isFemale = student.jinsia === 'F';
+                const badgeGender = isFemale ? 'badge-f' : 'badge-m';
+                const genderText = isFemale ? 'Msichana' : 'Mvulana';
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <div class="student-info">
+                        <h3>${student.jina}</h3>
+                        <p>Namba: ${student.regNo || 'Haipo'}</p>
+                        <div>
+                            <span class="badge badge-class">${student.kidato} - ${student.mkondo}</span>
+                            <span class="badge ${badgeGender}">${genderText}</span>
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="openDeleteModal('${student.id}', '${student.jina}')">🗑️</button>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+        window.openDeleteModal = function(id, name) {
+            studentIdToDelete = id;
+            document.getElementById('deleteNameDisplay').innerText = name;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+        window.closeDeleteModal = function() {
+            studentIdToDelete = null;
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+        document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+            if(!studentIdToDelete) return;
+            const btn = document.getElementById('btnConfirmDelete');
+            btn.innerText = "Inafuta..."; btn.disabled = true;
+            try {
+                await deleteDoc(doc(db, "students", studentIdToDelete));
+                closeDeleteModal();
+                loadStudents();
+            } catch (error) {
+                alert("Kosa: " + error.message);
+            } finally {
+                btn.innerText = "Ndio, Futa"; btn.disabled = false;
+            }
+        });
+        loadStudents();
+    </script>
+</body>
+</html>
