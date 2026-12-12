@@ -7,15 +7,18 @@
     <style>
         body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; margin: 0; padding: 0; padding-bottom: 80px; }
         
+        /* Header */
         .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #ffcc00; border-radius: 0 0 20px 20px; }
         .header .school-info h2 { margin: 0; font-size: 16px; font-weight: bold; }
         .header .school-info p { margin: 2px 0 0 0; font-size: 12px; color: #ffcc00; font-style: italic; }
         .header .profile-pic { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #ffcc00; background-color: #fff; display: flex; justify-content: center; align-items: center; color: #001f5c; font-weight: bold; font-size: 20px; }
 
+        /* Welcome Text */
         .welcome { text-align: center; margin: 20px 0; }
         .welcome h2 { color: #001f5c; margin: 0; font-size: 22px; }
         .welcome p { color: #666; margin: 5px 0 0 0; font-size: 14px; font-style: italic; }
 
+        /* Stats Card */
         .stats-card { background: white; margin: 0 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; }
         .stats-top { background: #fdfaf0; padding: 15px; display: flex; justify-content: center; align-items: center; border-bottom: 1px solid #eee; }
         .stats-top h3 { margin: 0; color: #001f5c; font-size: 18px; display: flex; align-items: center; gap: 10px; }
@@ -29,6 +32,7 @@
         .boys-icon { color: #0056b3; }
         .girls-icon { color: #e83e8c; }
 
+        /* Action Buttons */
         .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; }
         .action-btn { padding: 15px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-decoration: none; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
         .action-btn:active { transform: scale(0.95); }
@@ -39,24 +43,29 @@
         .btn-blue { background-color: #001f5c; color: white; }
         .btn-yellow { background-color: #ffcc00; color: #001f5c; }
 
+        /* Mini Buttons */
         .mini-actions { display: flex; gap: 10px; padding: 0 20px 20px 20px; }
         .mini-btn { flex: 1; background: white; border: 1px solid #001f5c; color: #001f5c; padding: 10px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: bold; display: flex; justify-content: center; align-items: center; gap: 5px; cursor: pointer; }
 
+        /* Notifications */
         .notifications { background: white; margin: 0 20px 20px 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; }
         .notif-header { background: #001f5c; color: white; padding: 10px 15px; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
         .notif-item { padding: 12px 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
         .notif-item:last-child { border-bottom: none; }
         .notif-time { font-size: 11px; background: #e6f0ff; color: #0056b3; padding: 3px 8px; border-radius: 10px; }
 
+        /* Bottom Nav */
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #001f5c; display: flex; justify-content: space-around; padding: 10px 0; border-top: 3px solid #ffcc00; border-radius: 20px 20px 0 0; }
         .nav-item { display: flex; flex-direction: column; align-items: center; color: #8899bb; text-decoration: none; font-size: 11px; cursor: pointer; }
         .nav-item.active { color: #ffcc00; }
         .nav-item i { font-size: 20px; margin-bottom: 3px; }
     </style>
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
+    <!-- Header -->
     <div class="header">
         <div class="school-info">
             <h2 id="schoolName">KAIZA SCHOOL</h2>
@@ -65,11 +74,13 @@
         <div class="profile-pic" id="profileInitial">A</div>
     </div>
 
+    <!-- Welcome -->
     <div class="welcome">
         <h2 id="welcomeName">Karibu, Mwalimu</h2>
         <p>Nafasi yako ya kujifunza na kufundisha...</p>
     </div>
 
+    <!-- Stats -->
     <div class="stats-card">
         <div class="stats-top">
             <h3><i class="fa-solid fa-users"></i> Total Students: <span class="number" id="totalStudents">0</span></h3>
@@ -88,48 +99,51 @@
         </div>
     </div>
 
-    <!-- VITUFE VYA KAZI VIMEUNGANISHWA VYOTE HAPA -->
+    <!-- VITUFE VYA KAZI (Links zote zipo sahihi hapa) -->
     <div class="actions-grid">
-        <!-- Kitufe cha Kujaza Alama (Inaenda enter_scores.html) -->
+        
+        <!-- Jaza Alama -->
         <a href="enter_scores.html" class="action-btn btn-blue">
             <div class="text"><h3>Jaza Alama</h3><p>Enter Scores</p></div>
             <i class="fa-solid fa-pen-to-square icon"></i>
         </a>
         
-        <!-- Kitufe cha Kuangalia Wanafunzi (Inaenda students.html) -->
+        <!-- Angalia Wanafunzi -->
         <a href="students.html" class="action-btn btn-yellow">
             <div class="text"><h3>Angalia Wanafunzi</h3><p>View Students</p></div>
             <i class="fa-solid fa-users-viewfinder icon"></i>
         </a>
         
-        <!-- Kitufe cha Kuongeza Mwanafunzi (Inaenda add_student.html) -->
+        <!-- Ongeza Mwanafunzi -->
         <a href="add_student.html" class="action-btn btn-yellow">
             <div class="text"><h3>Ongeza Mwanafunzi</h3><p>Add Student</p></div>
             <i class="fa-solid fa-user-plus icon"></i>
         </a>
         
-        <!-- Kitufe cha Maendeleo (Tutakitengenezea ukurasa wa reports.html baadaye) -->
+        <!-- Maendeleo/Ripoti -->
         <a href="reports.html" class="action-btn btn-blue">
-            <div class="text"><h3>Maendeleo / Ripoti</h3><p>Reports</p></div>
+            <div class="text"><h3>Maendeleo</h3><p>Dashboard</p></div>
             <i class="fa-solid fa-chart-line icon"></i>
         </a>
     </div>
 
+    <!-- Mini Actions -->
     <div class="mini-actions">
         <div class="mini-btn"><i class="fa-solid fa-calendar-days"></i> ICAL</div>
         <div class="mini-btn"><i class="fa-solid fa-file-excel" style="color: #28a745;"></i> Export</div>
         <div class="mini-btn"><i class="fa-solid fa-file-import" style="color: #0056b3;"></i> Import</div>
     </div>
 
+    <!-- Notifications -->
     <div class="notifications">
         <div class="notif-header"><i class="fa-solid fa-bullhorn"></i> Taarifa za Hivi Punde</div>
         <div class="notif-item">
-            <span><i class="fa-solid fa-circle-info" style="color: #0056b3;"></i> Karibu kwenye mfumo mpya wa Kaiza.</span>
+            <span><i class="fa-solid fa-circle-info" style="color: #0056b3;"></i> Karibu kwenye mfumo.</span>
             <span class="notif-time">Leo</span>
         </div>
     </div>
 
-    <!-- BOTTOM NAV VIMEUNGANISHWA -->
+    <!-- Bottom Nav -->
     <div class="bottom-nav">
         <div class="nav-item active">
             <i class="fa-solid fa-house"></i>
