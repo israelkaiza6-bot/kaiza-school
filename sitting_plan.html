@@ -64,9 +64,7 @@
 
         /* Grid ya Madawati */
         .desks-grid { display: flex; justify-content: space-evenly; gap: 10px; margin: 0 15px; flex: 1; }
-        .desk-column { display: flex; flex-direction: column; gap: 15px; flex: 1; align-items: center; z-index: 5; }
-        .col-down { justify-content: flex-start; }
-        .col-up { flex-direction: column-reverse; justify-content: flex-start; }
+        .desk-column { display: flex; flex-direction: column; gap: 15px; flex: 1; align-items: center; z-index: 5; justify-content: flex-start; }
 
         /* Muonekano wa Desk (3D Effect) */
         .desk { 
@@ -85,10 +83,10 @@
         .signature-area { display: flex; justify-content: space-between; margin-top: 20px; font-size: 12px; padding: 10px 15px; color: #333; font-weight: 600; background: white; border-radius: 0 0 8px 8px; }
 
         /* ========================================================= */
-        /* CSS ZA KUTUMIKA KWENYE KUPRINT (A4 PORTRAIT)              */
+        /* CSS ZA KUTUMIKA KWENYE KUPRINT (A4 PORTRAIT) - FIXED      */
         /* ========================================================= */
         @media print {
-            @page { size: A4 portrait; margin: 0.2cm; }
+            @page { size: A4 portrait; margin: 0; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body { background: white; margin: 0; padding: 0; }
             .app-header, .no-print, .form-card { display: none !important; }
@@ -97,48 +95,69 @@
             #seating-output { width: 100%; height: 100%; }
 
             .room-wrapper { 
-                width: 100%; height: 100%; display: flex; flex-direction: column;
+                width: 100%; height: 100vh; 
+                display: flex; flex-direction: column;
                 page-break-after: always; page-break-inside: avoid;
-                box-shadow: none; margin: 0; padding: 0; background: white;
+                box-shadow: none; margin: 0; padding: 0; background: white; position: relative;
             }
             .room-wrapper:last-child { page-break-after: auto; }
 
-            .school-banner { padding: 10px; margin-bottom: 0; border-radius: 0; flex-shrink: 0; }
-            .school-banner h1 { font-size: 18pt; }
-            .school-banner h2 { font-size: 12pt; }
-            .school-banner p { font-size: 10pt; }
+            .school-banner { padding: 5mm; margin: 0; border-radius: 0; flex-shrink: 0; }
+            .school-banner h1 { font-size: 16pt; }
+            .school-banner h2 { font-size: 11pt; }
+            .school-banner p { font-size: 9pt; }
 
             .classroom { 
                 flex: 1; display: flex; flex-direction: column;
-                border-width: 6px; border-color: #5d4037; padding: 10mm 15mm; margin: 0;
+                border: 4px solid #5d4037; border-top: none;
+                margin: 0 5mm 15mm 5mm; padding: 2mm 5mm; box-sizing: border-box;
                 background: #fdfbf7; background-image: radial-gradient(#e0e0e0 1px, transparent 1px); background-size: 20px 20px;
+                overflow: hidden;
             }
 
-            .blackboard { margin: 0 auto 5mm auto; padding: 3mm; font-size: 14pt; width: 50%; border-width: 4px; border-color: #8d6e63; }
-            .teachers-desk { margin: 0 auto 8mm auto; height: 10mm; font-size: 10pt; border: 2px solid #4e342e; background: #8d6e63 !important; color: white; }
+            .blackboard { margin: 0 auto 3mm auto; padding: 2mm; font-size: 12pt; width: 50%; border: 3px solid #8d6e63; }
+            .teachers-desk { margin: 0 auto 5mm auto; height: 8mm; font-size: 9pt; border: 2px solid #4e342e; background: #8d6e63 !important; color: white; }
             
-            /* Mlango na Dirisha kwenye Print */
-            .door { display: block !important; top: 100px; width: 20px; height: 70px; border-width: 2px; } 
-            .door-label { display: block !important; left: 25px; }
-            .windows { display: block !important; top: 80px; width: 20px; height: 130px; border-width: 2px; }
-            .windows-label { display: block !important; right: 25px; }
+            .door { display: block !important; top: 80px; width: 15px; height: 50px; border-width: 2px; } 
+            .door-label { display: block !important; left: 20px; font-size: 8pt; }
+            .windows { display: block !important; top: 60px; width: 15px; height: 100px; border-width: 2px; }
+            .windows-label { display: block !important; right: 20px; font-size: 8pt; }
 
-            .desks-grid { flex: 1; display: flex; justify-content: space-evenly; width: 100%; margin: 0; gap: 5mm; }
-            .desk-column { flex: 1; display: flex; flex-direction: column; gap: 3mm; height: 100%; }
+            /* Grid ya Madeki */
+            .desks-grid { flex: 1; display: flex; justify-content: space-evenly; width: 100%; margin: 0; gap: 0; min-height: 0; }
             
-            .col-down { justify-content: flex-start !important; }
-            .col-up { flex-direction: column-reverse !important; justify-content: flex-start !important; }
+            .desk-column { 
+                flex: 1; 
+                display: flex; 
+                flex-direction: column; 
+                justify-content: flex-start; /* Weka juu */
+                height: 100%; 
+                min-height: 0;
+                padding: 0 2mm;
+                gap: 2mm; /* Nafasi ndogo kati ya madawati */
+            }
 
             /* Desk kwenye print */
-            .desk { flex: 0 0 auto; width: 100%; height: auto; min-height: 18mm; border: 2px solid white; box-shadow: 0 4px 0 rgba(0,0,0,0.3) !important; border-radius: 6px; }
+            .desk { 
+                flex: 1; /* Jinyooshe kujaza nafasi iliyobaki */
+                width: 100%; 
+                height: auto; 
+                border: 1px solid white; 
+                box-shadow: 0 2px 0 rgba(0,0,0,0.3) !important; 
+                border-radius: 4px; 
+                margin-bottom: 0;
+                padding: 0;
+            }
             .desk::after { display: none; }
 
-            .desk .sn-text { font-size: 14pt !important; font-weight: 900 !important; margin-bottom: 1mm; }
-            .desk .num-text { font-size: 18pt !important; font-weight: 900 !important; }
+            .desk .sn-text { font-size: 11pt !important; font-weight: 900 !important; margin-bottom: 0; }
+            .desk .num-text { font-size: 13pt !important; font-weight: 900 !important; line-height: 1;}
 
+            /* Signature Area */
             .signature-area { 
-                margin-top: 0; padding: 5mm 10mm; font-size: 11pt; 
-                flex-shrink: 0; border-top: 2px solid #ccc; 
+                position: absolute; bottom: 0; left: 0; width: 100%; 
+                padding: 3mm 10mm; font-size: 10pt; 
+                border-top: 1px solid #ccc; background: white; box-sizing: border-box;
             }
         }
     </style>
@@ -267,17 +286,25 @@
                 let colsHtml = "";
                 for (let c = 0; c < 5; c++) {
                     let numDesks = colCounts[c];
-                    let isDown = (c % 2 === 0); 
-                    let colClass = isDown ? 'col-down' : 'col-up';
+                    let isDown = (c % 2 === 0); // 0, 2, 4 ni Down. 1, 3 ni Up.
                     let bgClass = (c % 2 === 0) ? 'col-odd' : 'col-even';
 
-                    let colHtml = `<div class="desk-column ${bgClass} ${colClass}">`;
-                    
+                    // Tengeneza namba kwenye array
+                    let deskNumbers = [];
                     for (let d = 0; d < numDesks; d++) {
-                        let formattedNum = ("0000" + currentStudentNum++).slice(-4);
+                        deskNumbers.push(currentStudentNum++);
+                    }
+
+                    // Kama ni column ya kupanda (Up), rudisha array ili namba kubwa iwe juu (DOM itaichora juu)
+                    if (!isDown) {
+                        deskNumbers.reverse();
+                    }
+
+                    let colHtml = `<div class="desk-column ${bgClass}">`;
+                    for (let d = 0; d < deskNumbers.length; d++) {
+                        let formattedNum = ("0000" + deskNumbers[d]).slice(-4);
                         colHtml += `<div class="desk"><span class="sn-text">${setupData.regNo}</span><span class="num-text">${formattedNum}</span></div>`;
                     }
-                    
                     colHtml += '</div>';
                     colsHtml += colHtml;
                 }
