@@ -59,9 +59,8 @@
             .controls { display: none; }
             .print-area { border: none; padding: 0; box-shadow: none; max-width: 100%; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            .summary-page { page-break-before: always; } /* Summary ianze ukurasa mpya */
+            .summary-page { page-break-before: always; }
             th { background-color: #f0f0f0 !important; }
-            
             table { width: 100%; }
             .td-details { font-size: 12px; }
         }
@@ -76,7 +75,8 @@
         <select id="selectTest">
             <option value="Test1">Test 1</option><option value="Test2">Test 2</option><option value="Midterm">Midterm</option><option value="Exam">Exam</option>
         </select>
-        <button onclick="generateNectaResults()">📊 Tengeneza Matokeo</button>
+        <!-- Tumeondoa onclick hapa na kuweka ID -->
+        <button id="btnGenerate">📊 Tengeneza Matokeo</button>
         <button class="btn-print" onclick="window.print()">🖨️ Print / PDF</button>
         <a href="dashboard.html" style="padding:10px; background:#666; color:white; text-decoration:none; border-radius:6px; font-weight:bold;">← Rudi</a>
     </div>
@@ -93,7 +93,6 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // NECTA Grading System
         function getGradeInfo(score) {
             if (score >= 75) return { grade: 'A', point: 1 };
             if (score >= 65) return { grade: 'B', point: 2 };
@@ -120,39 +119,38 @@
             return mapping[sub] || sub.substring(0, 4); 
         }
 
-        window.generateNectaResults = async function() {
+        // HAPA NDIPO TUNAUNGANISHA KITUFE NA FUNCTION
+        document.getElementById('btnGenerate').addEventListener('click', async function() {
             const selectedClass = document.getElementById('selectClass').value;
             const selectedTest = document.getElementById('selectTest').value;
             const area = document.getElementById('reportArea');
             
-            area.innerHTML = "<p style='text-align:center; font-size:16px;'>Inahesabu... Tafadhali subiri.</p>";
+            // Onyesha ujumbe kuwa inafanya kazi
+            area.innerHTML = "<p style='text-align:center; font-size:16px; color:#001f5c; font-weight:bold;'>Inahesabu... Tafadhali subiri.</p>";
 
             try {
-                // 1. Pata Taarifa za Shule
                 const infoDoc = await getDoc(doc(db, "settings", "general"));
                 let schoolName = "SCHOOL NAME", district = "DISTRICT";
                 if(infoDoc.exists()) { schoolName = infoDoc.data().schoolName; district = infoDoc.data().district; }
 
-                // 2. Pata Masomo
                 const listsDoc = await getDoc(doc(db, "settings", "lists"));
                 let subjects = listsDoc.exists() ? listsDoc.data().subjects : [];
-                if(subjects.length === 0) {
-                    area.innerHTML = "<p style='text-align:center; color:red;'>Hakuna masomo yaliyowekwa kwenye Mipangilio (Tools).</p>";
-                    return;
+                
+                if(subjects.length === 0) { 
+                    area.innerHTML = "<p style='color:red; text-align:center;'>Hakuna masomo kwenye Mipangilio (Tools).</p>"; 
+                    return; 
                 }
 
-                // 3. Pata Wanafunzi
                 const qStudents = query(collection(db, "students"), where("kidato", "==", selectedClass));
                 const studentsSnap = await getDocs(qStudents);
                 let students = [];
                 studentsSnap.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
                 
-                if(students.length === 0) {
-                    area.innerHTML = `<p style='text-align:center; color:red;'>Hakuna wanafunzi waliyosajiliwa kwenye ${selectedClass}.</p>`;
-                    return;
+                if(students.length === 0) { 
+                    area.innerHTML = `<p style='color:red; text-align:center;'>Hakuna wanafunzi waliyosajiliwa kwenye ${selectedClass}.</p>`; 
+                    return; 
                 }
 
-                // 4. Pata Alama
                 const qScores = query(collection(db, "scores"), where("kidato", "==", selectedClass), where("mtihani", "==", selectedTest));
                 const scoresSnap = await getDocs(qScores);
                 
@@ -163,7 +161,6 @@
                     scoresMap[data.studentId][data.somo] = data.alama;
                 });
 
-                // 5. Hesabu za Kila Mwanafunzi
                 let totalRegistered = students.length;
                 let totalSat = 0;
                 let totalAbsent = 0;
@@ -171,6 +168,7 @@
                 let divCounts = { 'I': 0, 'II': 0, 'III': 0, 'IV': 0, '0': 0 };
                 let schoolTotalPoints = 0;
                 let bestStudent = { name: "", points: 99, division: "" };
+                
                 let subjectStats = {};
                 subjects.forEach(sub => { subjectStats[sub] = { reg: totalRegistered, sat: 0, absent: 0, pass: 0, totalPoints: 0 }; });
 
@@ -202,17 +200,14 @@
 
                     let aggPoints = "-";
                     let division = "-";
-                    let status = "";
-
+                    
                     if (takenCount === 0) {
-                        status = "ABS";
+                        division = "ABS";
                         totalAbsent++;
                     } else if (takenCount > 0 && takenCount < 7) {
-                        status = "INC";
                         division = "INC";
                         incCount++;
                     } else {
-                        status = "SAT";
                         totalSat++;
                         gradesArray.sort((a,b) => a-b);
                         let best7 = gradesArray.slice(0, 7);
@@ -229,14 +224,12 @@
 
                     detailedResults.push({ 
                         ...student, 
-                        status: status, 
                         points: aggPoints, 
                         division: division, 
                         detailed: detailedSubjString.join(", ") 
                     });
                 });
 
-                // Panga matokeo (Waliokamilisha kwanza, kisha wengine)
                 detailedResults.sort((a, b) => {
                     if (a.points === "-" && b.points !== "-") return 1;
                     if (a.points !== "-" && b.points === "-") return -1;
@@ -244,10 +237,8 @@
                     return a.points - b.points;
                 });
 
-                // Weka Position
                 detailedResults.forEach((res, index) => res.position = index + 1);
 
-                // 6. Tengeneza HTML
                 let html = `
                     <div class="header-text">
                         <h3>PRIME MINISTER'S OFFICE</h3>
@@ -269,12 +260,13 @@
 
                 detailedResults.forEach((res, index) => {
                     let cNo = `S.4711-${(index + 1).toString().padStart(4, '0')}`; 
-                    let divClass = res.division === 'INC' ? 'div-ABS' : res.division === 'ABS' ? 'div-ABS' : `div-${res.division}`;
+                    let divClass = res.division === 'INC' || res.division === 'ABS' ? 'div-ABS' : `div-${res.division}`;
+                    let jina = res.jina ? res.jina.toUpperCase() : "HAKUNA JINA";
                     
                     html += `
                         <tr>
                             <td>${cNo}</td>
-                            <td class="td-name">${res.jina.toUpperCase()}</td>
+                            <td class="td-name">${jina}</td>
                             <td>${res.jinsia}</td>
                             <td>${res.mkondo}</td>
                             <td><b>${res.points}</b></td>
@@ -290,7 +282,6 @@
                         </table>
                     </div>
 
-                    <!-- ANZA UKURASA WA SUMMARY -->
                     <div class="summary-page">
                         <div class="header-text">
                             <h3>EXAMINATION CENTRE SUMMARY</h3>
@@ -358,4 +349,10 @@
                             <tbody>
                 `;
 
-               
+                let subjectArray = [];
+                for(let sub in subjectStats) {
+                    let s = subjectStats[sub];
+                    s.name = sub;
+                    s.absent = s.reg - s.sat;
+                    s.gpa = s.sat > 0 ? (s.totalPoints / s.sat).toFixed(2) : 0;
+                    s.competency = s.
