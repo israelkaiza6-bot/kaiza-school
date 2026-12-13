@@ -8,32 +8,16 @@
         body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; margin: 0; padding: 0; padding-bottom: 80px; }
         .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; border-bottom: 4px solid #ffcc00; }
         .header a { color: white; font-size: 20px; text-decoration: none; }
-        .header h2 { margin: 0; font-size: 18px; }
-        
         .filters { background: white; padding: 15px; margin: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .filter-group { display: flex; flex-direction: column; }
         .filter-group label { font-size: 12px; font-weight: bold; color: #666; margin-bottom: 5px; }
         .filter-group select { padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background-color: #f9f9f9; }
-        
-        .search-box { margin: 0 15px 15px 15px; }
-        .search-box input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 25px; box-sizing: border-box; font-size: 14px; }
-
-        .student-list { margin: 0 15px; }
-        .student-item { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #ffcc00; }
+        .student-item { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin: 0 15px 10px 15px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #ffcc00; }
         .student-info h4 { margin: 0 0 5px 0; color: #001f5c; font-size: 14px; }
-        .student-info p { margin: 0; font-size: 12px; color: #666; display: flex; align-items: center; gap: 5px; }
-        
-        .gender-icon { font-size: 14px; }
-        .icon-boy { color: #0056b3; }
-        .icon-girl { color: #e83e8c; }
-
+        .student-info p { margin: 0; font-size: 12px; color: #666; }
         .score-input { width: 60px; padding: 10px; border: 2px solid #001f5c; border-radius: 8px; font-size: 16px; font-weight: bold; text-align: center; color: #001f5c; }
-        
         .save-btn-container { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); box-sizing: border-box; }
         .save-btn { width: 100%; padding: 15px; background-color: #001f5c; color: white; border: 2px solid #ffcc00; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .save-btn:disabled { background-color: #999; border-color: #999; }
-        
-        /* Modal & Alerts */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
         .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
         .modal-header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; justify-content: space-between; border-bottom: 3px solid #ffcc00; }
@@ -43,22 +27,17 @@
         .icon-success { background-color: #e6f9e6; } .icon-success svg { fill: #28a745; width: 35px; height: 35px; }
         .icon-error { background-color: #ffe6e6; } .icon-error svg { fill: #ff4d4d; width: 35px; height: 35px; }
         .modal-body h2 { color: #001f5c; font-size: 20px; margin: 0 0 10px 0; }
-        .modal-body p { color: #555; font-size: 14px; margin: 0 0 20px 0; }
         .btn-modal { background-color: #001f5c; color: white; border: 3px solid #ffcc00; padding: 12px 30px; border-radius: 30px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
     </style>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-
-    <div class="header">
-        <a href="dashboard.html">←</a>
-        <div><h2>Jaza Alama</h2></div>
-    </div>
-
+    <div class="header"><a href="dashboard.html">←</a><div><h2>Jaza Alama</h2></div></div>
+    
     <div class="filters">
         <div class="filter-group">
             <label>Chagua Kidato</label>
-            <select id="selectClass" onchange="loadTeacherSubjects()">
+            <!-- Nimeongeza onchange hapa ili itafute mara moja -->
+            <select id="selectClass" onchange="loadTeacherSubjects(); fetchStudents();">
                 <option value="">-- Chagua --</option>
             </select>
         </div>
@@ -79,7 +58,6 @@
         </div>
         <div class="filter-group">
             <label>Chagua Mtihani</label>
-            <!-- HAPA NDIPO MTIHANI UNAPOCHAGULIWA -->
             <select id="selectTest" onchange="fetchStudents()">
                 <option value="Test1">Test 1</option>
                 <option value="Test2">Test 2</option>
@@ -88,18 +66,9 @@
             </select>
         </div>
     </div>
+    <div id="studentsContainer"></div>
+    <div class="save-btn-container"><button class="save-btn" id="btnSaveAll" onclick="saveAllScores()">HIFADHI ALAMA ZOTE</button></div>
 
-    <div class="search-box">
-        <input type="text" id="searchInput" placeholder="🔍 Tafuta jina la mwanafunzi..." onkeyup="filterStudents()">
-    </div>
-
-    <div id="studentsContainer" class="student-list"></div>
-
-    <div class="save-btn-container">
-        <button class="save-btn" id="btnSaveAll" onclick="saveAllScores()">HIFADHI ALAMA ZOTE</button>
-    </div>
-
-    <!-- Modal -->
     <div id="alertModal" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header"><h3>Taarifa</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>
@@ -108,8 +77,7 @@
                     <svg id="iconSuccess" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                     <svg id="iconError" style="display:none;" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
                 </div>
-                <h2 id="modalHeading">Mafanikio!</h2>
-                <p id="modalMessage"></p>
+                <h2 id="modalHeading">Mafanikio!</h2><p id="modalMessage"></p>
                 <button class="btn-modal" onclick="closeModal()">✔ Sawa</button>
             </div>
         </div>
@@ -118,7 +86,6 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, getDoc, setDoc, query, where } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-
         const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -131,47 +98,30 @@
         let globalSubjects = [];
 
         window.showAlert = function(title, message, isError = false) {
-            document.getElementById('modalHeading').innerText = title; 
-            document.getElementById('modalMessage').innerText = message;
+            document.getElementById('modalHeading').innerText = title; document.getElementById('modalMessage').innerText = message;
             const circle = document.getElementById('modalIconCircle');
-            if(isError) { 
-                circle.className = 'icon-circle icon-error'; 
-                document.getElementById('iconSuccess').style.display = 'none'; 
-                document.getElementById('iconError').style.display = 'block'; 
-            } else { 
-                circle.className = 'icon-circle icon-success'; 
-                document.getElementById('iconSuccess').style.display = 'block'; 
-                document.getElementById('iconError').style.display = 'none'; 
-            }
+            if(isError) { circle.className = 'icon-circle icon-error'; document.getElementById('iconSuccess').style.display = 'none'; document.getElementById('iconError').style.display = 'block'; } 
+            else { circle.className = 'icon-circle icon-success'; document.getElementById('iconSuccess').style.display = 'block'; document.getElementById('iconError').style.display = 'none'; }
             document.getElementById('alertModal').style.display = 'flex';
         }
         window.closeModal = function() { document.getElementById('alertModal').style.display = 'none'; }
 
         async function initPage() {
             try {
-                // 1. Pata Madarasa na Masomo kutoka Settings/Lists
                 const listsDoc = await getDoc(doc(db, "settings", "lists"));
-                if(listsDoc.exists()) {
-                    globalClasses = listsDoc.data().classes || [];
-                    globalSubjects = listsDoc.data().subjects || [];
-                }
-
-                // 2. Chuja masomo kwa Mwalimu au Admin
+                if(listsDoc.exists()) { globalClasses = listsDoc.data().classes || []; globalSubjects = listsDoc.data().subjects || []; }
+                
                 if(teacherRole === 'Admin' || teacherRole === 'Mkuu') {
                     globalClasses.forEach(c => { teacherSubjectsData[c] = globalSubjects; });
                 } else {
                     const userDoc = await getDoc(doc(db, "users", teacherUid));
                     if(userDoc.exists()) { teacherSubjectsData = userDoc.data().masomo || {}; }
                 }
-
-                // 3. Jaza Dropdown ya Madarasa
                 const classSelect = document.getElementById('selectClass');
                 if(teacherRole === 'Admin' || teacherRole === 'Mkuu') {
                     globalClasses.forEach(c => { classSelect.innerHTML += `<option value="${c}">${c}</option>`; });
                 } else {
-                    for (const kidato in teacherSubjectsData) {
-                        classSelect.innerHTML += `<option value="${kidato}">${kidato}</option>`;
-                    }
+                    for (const kidato in teacherSubjectsData) { classSelect.innerHTML += `<option value="${kidato}">${kidato}</option>`; }
                 }
             } catch (error) { showAlert("Kosa", "Imeshindwa kupata mipangilio.", true); }
         }
@@ -180,145 +130,82 @@
             const selectedClass = document.getElementById('selectClass').value;
             const subjectSelect = document.getElementById('selectSubject');
             subjectSelect.innerHTML = '<option value="">-- Chagua --</option>';
-            
-            // Safisha orodha ya wanafunzi ili wasibaki kwenye screen
-            document.getElementById('studentsContainer').innerHTML = "";
-
             if(selectedClass && teacherSubjectsData[selectedClass]) {
-                const sortedSubjects = teacherSubjectsData[selectedClass].sort();
-                sortedSubjects.forEach(subject => { subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`; });
+                teacherSubjectsData[selectedClass].sort().forEach(subject => { subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`; });
             }
         }
 
-        async function fetchStudents() {
+        window.fetchStudents = async function() {
             const selectedClass = document.getElementById('selectClass').value;
             const selectedStream = document.getElementById('selectStream').value;
             const selectedSubject = document.getElementById('selectSubject').value;
-            const selectedTest = document.getElementById('selectTest').value; // HAPA TUNAPATA MTIHANI ULIOCHAGULIWA
+            const selectedTest = document.getElementById('selectTest').value;
 
             if(!selectedClass || !selectedSubject) { document.getElementById('studentsContainer').innerHTML = ""; return; }
             
             document.getElementById('studentsContainer').innerHTML = "<p style='text-align:center; color:#666;'>Inatafuta...</p>";
             
             try {
-                // 1. Pata Wanafunzi
                 const studentsRef = collection(db, "students");
                 let q = query(studentsRef, where("kidato", "==", selectedClass));
                 if(selectedStream !== "All") q = query(studentsRef, where("kidato", "==", selectedClass), where("mkondo", "==", selectedStream));
+                
                 const querySnapshot = await getDocs(q);
                 allStudents = [];
                 querySnapshot.forEach((doc) => { allStudents.push({ id: doc.id, ...doc.data() }); });
                 allStudents.sort((a, b) => { if (a.jinsia !== b.jinsia) return a.jinsia === 'F' ? -1 : 1; return a.jina.localeCompare(b.jina); });
 
-                // 2. Pata Alama Zilizopo kwa Mtihani Huu Pekee
                 const scoresRef = collection(db, "scores");
-                // Tunauliza Database: Nipe alama za Kidato hiki, Somo hili, na MTIHANI HUU
-                const qScores = query(
-                    scoresRef, 
-                    where("kidato", "==", selectedClass), 
-                    where("somo", "==", selectedSubject), 
-                    where("mtihani", "==", selectedTest) // Hii inahakikisha tunapata alama za Test husika tu
-                );
+                const qScores = query(scoresRef, where("kidato", "==", selectedClass), where("somo", "==", selectedSubject), where("mtihani", "==", selectedTest));
                 const scoresSnapshot = await getDocs(qScores);
                 
                 let existingScores = {};
                 scoresSnapshot.forEach(doc => { existingScores[doc.data().studentId] = doc.data().alama; });
 
                 renderStudentsUI(existingScores, selectedClass, selectedSubject, selectedTest);
-
-            } catch (error) { 
-                console.error(error);
-                showAlert("Kosa", "Imeshindwa kupata wanafunzi au alama.", true); 
-            }
+            } catch (error) { showAlert("Kosa", "Imeshindwa kupata wanafunzi.", true); }
         }
 
         function renderStudentsUI(existingScores, selectedClass, selectedSubject, selectedTest) {
             const container = document.getElementById('studentsContainer'); container.innerHTML = "";
-            if(allStudents.length === 0) { container.innerHTML = "<p style='text-align:center;'>Hakuna wanafunzi kwenye mkondo huu.</p>"; return; }
+            if(allStudents.length === 0) { container.innerHTML = "<p style='text-align:center;'>Hakuna wanafunzi kwenye vigezo hivi.</p>"; return; }
 
             let counter = 1;
             allStudents.forEach((student) => {
-                // Kama alama zipo kwenye database, zionyeshe. Kama hazipo, acha tupu.
                 const scoreValue = existingScores[student.id] !== undefined ? existingScores[student.id] : "";
-                const isFemale = student.jinsia === 'F';
-                const genderIcon = isFemale ? '<i class="fa-solid fa-venus gender-icon icon-girl"></i>' : '<i class="fa-solid fa-mars gender-icon icon-boy"></i>';
-                const regNo = `S.4711-${counter.toString().padStart(4, '0')}`; counter++;
-
-                const card = document.createElement('div'); card.className = 'student-item'; card.setAttribute('data-name', student.jina.toLowerCase());
+                const card = document.createElement('div'); card.className = 'student-item';
                 card.innerHTML = `
                     <div class="student-info">
                         <h4>${student.jina}</h4>
-                        <p><span style="background:#e6f0ff; padding:2px 5px; border-radius:4px; font-weight:bold; margin-right:5px;">${regNo}</span> ${genderIcon} ${student.kidato} - ${student.mkondo}</p>
+                        <p>${student.kidato} - ${student.mkondo} (${student.jinsia})</p>
                     </div>
-                    <div>
-                        <input type="number" class="score-input" max="100" min="0" placeholder="--" 
-                               value="${scoreValue}" 
-                               data-student-id="${student.id}" 
-                               data-student-name="${student.jina}">
-                    </div>
+                    <div><input type="number" class="score-input" max="100" min="0" placeholder="--" value="${scoreValue}" data-student-id="${student.id}" data-student-name="${student.jina}"></div>
                 `;
                 container.appendChild(card);
             });
-
-            // Tunahifadhi muktadha wa sasa (Context) ili kujua tunahifadhi alama za nini
             window.currentContext = { kidato: selectedClass, somo: selectedSubject, mtihani: selectedTest };
         }
 
-        window.filterStudents = function() {
-            const input = document.getElementById('searchInput').value.toLowerCase();
-            document.querySelectorAll('.student-item').forEach(card => { card.style.display = card.getAttribute('data-name').includes(input) ? 'flex' : 'none'; });
-        }
-
         window.saveAllScores = async function() {
-            const inputs = document.querySelectorAll('.score-input'); 
-            const btn = document.getElementById('btnSaveAll');
-            
-            if(!window.currentContext) { 
-                showAlert("Hakuna Taarifa", "Tafadhali chagua Kidato, Somo na Mtihani kwanza.", true); 
-                return; 
-            }
+            const inputs = document.querySelectorAll('.score-input'); const btn = document.getElementById('btnSaveAll');
+            if(!window.currentContext) { showAlert("Hakuna Taarifa", "Chagua Kidato, Somo na Mtihani.", true); return; }
             
             btn.innerText = "Inahifadhi..."; btn.disabled = true;
-            
             try {
                 let saveCount = 0;
                 for (const input of inputs) {
                     const scoreVal = input.value.trim();
-                    
-                    // Kama alama imejazwa (sio tupu)
                     if(scoreVal !== "") { 
                         const studentId = input.getAttribute('data-student-id');
-                        const studentName = input.getAttribute('data-student-name');
-                        
-                        // MUHIMU: Tunatengeneza ID ya kipekee kwa kuchanganya studentId, somo na mtihani
-                        // Mfano: "abc123_Physics_Test1" 
-                        // Hii inazuia alama za Test 1 zisifute za Midterm, na kuruhusu update ya alama ikiwa zipo.
+                        // Tunatengeneza ID ya kipekee kwa mtihani husika
                         const scoreDocId = `${studentId}_${window.currentContext.somo}_${window.currentContext.mtihani}`;
-                        
-                        await setDoc(doc(db, "scores", scoreDocId), { 
-                            studentId: studentId, 
-                            studentName: studentName, 
-                            kidato: window.currentContext.kidato, 
-                            somo: window.currentContext.somo, 
-                            mtihani: window.currentContext.mtihani, // Inahifadhi jina la mtihani (Mf. "Test1")
-                            alama: Number(scoreVal), 
-                            mwalimu: localStorage.getItem('jinaMwalimu') || "Mwalimu",
-                            tarehe: new Date().toISOString()
-                        });
+                        await setDoc(doc(db, "scores", scoreDocId), { studentId: studentId, studentName: input.getAttribute('data-student-name'), kidato: window.currentContext.kidato, somo: window.currentContext.somo, mtihani: window.currentContext.mtihani, alama: Number(scoreVal), mwalimu: localStorage.getItem('jinaMwalimu') || "Mwalimu" });
                         saveCount++;
                     }
                 }
-                if(saveCount > 0) showAlert("Mafanikio", `Alama ${saveCount} za mtihani wa ${window.currentContext.mtihani} zimehifadhiwa!`, false); 
-                else showAlert("Hakuna Alama", "Hukuweka alama yoyote.", true);
-                
-            } catch (error) { 
-                console.error(error);
-                showAlert("Kosa la Kuhifadhi", "Imeshindwa kuhifadhi. Hakikisha una intaneti au ruhusa.", true); 
-            } finally { 
-                btn.innerText = "HIFADHI ALAMA ZOTE"; btn.disabled = false; 
-            }
+                if(saveCount > 0) showAlert("Mafanikio", `Alama ${saveCount} zimehifadhiwa!`, false); else showAlert("Hakuna Alama", "Hukuweka alama yoyote.", true);
+            } catch (error) { showAlert("Kosa la Kuhifadhi", "Imeshindwa kuhifadhi.", true); } finally { btn.innerText = "HIFADHI ALAMA ZOTE"; btn.disabled = false; }
         }
-
         initPage();
     </script>
 </body>
