@@ -5,50 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Report Card - Kaiza School</title>
     <style>
-        /* CSS YA MWONEKANO WA MTANDAONI NA KUPITISHA (PRINT) */
         body { font-family: 'Times New Roman', Times, serif; background: #eef2f5; padding: 20px; margin: 0; font-size: 12px; }
-        
         .controls { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
         .control-group { display: flex; flex-direction: column; gap: 5px; }
         .control-group label { font-size: 12px; font-weight: bold; color: #001f5c; }
         .controls select { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; background: #f9f9f9; }
         .controls button { padding: 10px 20px; font-size: 14px; border: none; border-radius: 6px; cursor: pointer; background: #001f5c; color: white; font-weight: bold; margin-top: 20px; }
-        .controls button:hover { background: #003399; }
         .controls .btn-print { background: #28a745; }
-        .controls .btn-print:hover { background: #218838; }
 
-        /* Muonekano wa Report Card (Kama A4) */
         .report-container { background: white; width: 210mm; min-height: 297mm; margin: auto; padding: 10mm; box-sizing: border-box; box-shadow: 0 0 10px rgba(0,0,0,0.1); border: 1px solid #000; margin-bottom: 20px; }
-        
-        /* Header */
         .header-box { border: 2px solid #000; padding: 10px; text-align: center; background-color: #ffffcc; margin-bottom: 5px; }
         .header-box h1 { margin: 0; font-size: 16px; text-transform: uppercase; }
         .header-box h2 { margin: 2px 0; font-size: 14px; text-transform: uppercase; }
         .header-box h3 { margin: 2px 0; font-size: 13px; text-transform: uppercase; }
         .header-box h4 { margin: 5px 0 0 0; font-size: 14px; text-decoration: underline; }
-        
         .header-info { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; }
         .header-year { font-size: 20px; font-weight: bold; text-align: center; margin: 5px 0; }
-        
-        /* Student Info */
         .student-info { display: flex; justify-content: space-between; border: 1px solid #000; padding: 5px; margin-bottom: 5px; font-size: 12px; font-weight: bold; }
         
-        /* Table */
         table { width: 100%; border-collapse: collapse; border: 1px solid #000; margin-bottom: 5px; }
         th, td { border: 1px solid #000; padding: 2px 4px; text-align: center; font-size: 11px; }
         th { background-color: #f0f0f0; font-weight: bold; }
         .subject-name { text-align: left; padding-left: 10px; }
         .yellow-col { background-color: #ffffcc; }
         
-        /* Sections */
         .section { border: 1px solid #000; padding: 5px; margin-bottom: 5px; font-size: 11px; }
         .section-title { font-weight: bold; text-decoration: underline; margin-bottom: 3px; display: block; }
         .flex-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
         .flex-item { flex: 1; }
+        .behavior-box { border: 1px solid #000; padding: 5px; font-size: 10px; margin-bottom: 5px; white-space: pre-line; }
         
-        .behavior-box { border: 1px solid #000; padding: 5px; font-size: 10px; margin-bottom: 5px; }
-        
-        /* Print Settings */
         @media print {
             body { background: white; padding: 0; margin: 0; }
             .controls { display: none; } 
@@ -57,71 +43,35 @@
     </style>
 </head>
 <body>
-
-    <!-- VITUFE VYA KUDOWNLOAD NA SPINNERS -->
     <div class="controls">
         <div class="control-group">
             <label>Chagua Kidato:</label>
-            <select id="selectClass">
-                <option value="FormOne">Form One</option>
-                <option value="FormTwo">Form Two</option>
-                <option value="FormThree">Form Three</option>
-                <option value="FormFour">Form Four</option>
-            </select>
+            <select id="selectClass"><option value="FormOne">Form One</option><option value="FormTwo">Form Two</option><option value="FormThree">Form Three</option><option value="FormFour">Form Four</option></select>
         </div>
-
         <div class="control-group">
             <label>Chagua Muhula:</label>
-            <select id="selectTerm">
-                <option value="TERM ONE">Muhula wa Kwanza</option>
-                <option value="TERM TWO">Muhula wa Pili</option>
-                <option value="ANNUAL">Mwaka Mzima</option>
-            </select>
+            <select id="selectTerm"><option value="TERM ONE">Muhula wa Kwanza</option><option value="TERM TWO">Muhula wa Pili</option><option value="ANNUAL">Mwaka Mzima</option></select>
         </div>
-
-        <!-- Spinners za Nguzo za Mitihani -->
         <div class="control-group">
-            <label>Nguzo ya Kwanza (Test):</label>
-            <select id="col1Exam">
-                <option value="Test1" selected>Test 1</option>
-                <option value="Test2">Test 2</option>
-                <option value="Midterm">Midterm</option>
-                <option value="Exam">Exam</option>
-            </select>
+            <label>Nguzo ya 1:</label>
+            <select id="col1Exam"><option value="Test1" selected>Test 1</option><option value="Test2">Test 2</option><option value="Midterm">Midterm</option><option value="Exam">Exam</option></select>
         </div>
-
         <div class="control-group">
-            <label>Nguzo ya Pili (Midterm):</label>
-            <select id="col2Exam">
-                <option value="Test1">Test 1</option>
-                <option value="Test2">Test 2</option>
-                <option value="Midterm" selected>Midterm</option>
-                <option value="Exam">Exam</option>
-            </select>
+            <label>Nguzo ya 2:</label>
+            <select id="col2Exam"><option value="Test1">Test 1</option><option value="Test2">Test 2</option><option value="Midterm" selected>Midterm</option><option value="Exam">Exam</option></select>
         </div>
-
         <div class="control-group">
-            <label>Nguzo ya Tatu (Exam):</label>
-            <select id="col3Exam">
-                <option value="Test1">Test 1</option>
-                <option value="Test2">Test 2</option>
-                <option value="Midterm">Midterm</option>
-                <option value="Exam" selected>Exam</option>
-            </select>
+            <label>Nguzo ya 3:</label>
+            <select id="col3Exam"><option value="Test1">Test 1</option><option value="Test2">Test 2</option><option value="Midterm">Midterm</option><option value="Exam" selected>Exam</option></select>
         </div>
-
-        <button onclick="loadReportCards()">Tengeneza Report Card</button>
+        <button onclick="loadReportCards()">Tengeneza</button>
         <button class="btn-print" onclick="window.print()">Pakua PDF</button>
     </div>
-
-    <div id="reportsContainer">
-        <!-- Report card zitaingizwa hapa kwa JavaScript -->
-    </div>
+    <div id="reportsContainer"></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-        
         const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -131,33 +81,22 @@
 
         window.loadReportCards = async function() {
             const container = document.getElementById('reportsContainer');
-            container.innerHTML = "<div style='text-align:center; font-size:20px; padding:50px;'>Inatengeneza Report Cards... Tafadhali subiri.</div>";
-            
+            container.innerHTML = "<div style='text-align:center; font-size:20px; padding:50px;'>Inatengeneza...</div>";
             const selectedClass = document.getElementById('selectClass').value;
             const selectedTerm = document.getElementById('selectTerm').value;
-            
-            // Chukua majina ya mitihani iliyochaguliwa kwenye Spinners
-            const col1Select = document.getElementById('col1Exam');
-            const col2Select = document.getElementById('col2Exam');
-            const col3Select = document.getElementById('col3Exam');
-
-            const col1Val = col1Select.value;
-            const col2Val = col2Select.value;
-            const col3Val = col3Select.value;
-
-            const col1Name = col1Select.options[col1Select.selectedIndex].text;
-            const col2Name = col2Select.options[col2Select.selectedIndex].text;
-            const col3Name = col3Select.options[col3Select.selectedIndex].text;
+            const col1Val = document.getElementById('col1Exam').value;
+            const col2Val = document.getElementById('col2Exam').value;
+            const col3Val = document.getElementById('col3Exam').value;
+            const col1Name = document.getElementById('col1Exam').options[document.getElementById('col1Exam').selectedIndex].text;
+            const col2Name = document.getElementById('col2Exam').options[document.getElementById('col2Exam').selectedIndex].text;
+            const col3Name = document.getElementById('col3Exam').options[document.getElementById('col3Exam').selectedIndex].text;
 
             try {
-                // 1. Chukua Taarifa za Shule na Masomo
                 const infoDoc = await getDoc(doc(db, "settings", "general"));
                 if(infoDoc.exists()) schoolInfo = infoDoc.data();
-                
                 const listsDoc = await getDoc(doc(db, "settings", "lists"));
                 if(listsDoc.exists()) subjectsList = listsDoc.data().subjects || [];
 
-                // 2. Chukua Wanafunzi
                 const studentsRef = collection(db, "students");
                 const qStudents = query(studentsRef, where("kidato", "==", selectedClass));
                 const studentsSnap = await getDocs(qStudents);
@@ -165,11 +104,9 @@
                 studentsSnap.forEach(doc => { students.push({ id: doc.id, ...doc.data() }); });
                 students.sort((a, b) => a.jina.localeCompare(b.jina));
 
-                // 3. Chukua Alama Zote za Kidato hiki
                 const scoresRef = collection(db, "scores");
                 const qScores = query(scoresRef, where("kidato", "==", selectedClass));
                 const scoresSnap = await getDocs(qScores);
-                
                 let scoresMap = {};
                 scoresSnap.forEach(doc => {
                     const data = doc.data();
@@ -178,39 +115,30 @@
                     scoresMap[data.studentId][data.somo][data.mtihani] = data.alama;
                 });
 
-                // 4. Tengeneza UI kwa kila Mwanafunzi
                 container.innerHTML = "";
                 let studentCounter = 1;
+                const regNoPrefix = schoolInfo.schoolRegNo || "S.4711"; // Inachukua Reg No kutoka Tools
 
                 students.forEach((student) => {
                     const studentScores = scoresMap[student.id] || {};
-                    const regNo = `S.4711-${studentCounter.toString().padStart(4, '0')}`;
+                    const regNo = `${regNoPrefix}-${studentCounter.toString().padStart(4, '0')}`;
                     studentCounter++;
 
-                    // Jenga mistari ya masomo
-                    let subjectsHtml = "";
-                    let subjIndex = 1;
+                    // Chagua Class Teacher kulingana na Kidato
+                    let classTeacherName = "";
+                    if(selectedClass === "FormOne") classTeacherName = schoolInfo.ctFormOne || "";
+                    else if(selectedClass === "FormTwo") classTeacherName = schoolInfo.ctFormTwo || "";
+                    else if(selectedClass === "FormThree") classTeacherName = schoolInfo.ctFormThree || "";
+                    else if(selectedClass === "FormFour") classTeacherName = schoolInfo.ctFormFour || "";
+
+                    let subjectsHtml = ""; let subjIndex = 1;
                     subjectsList.forEach(sub => {
-                        // Chukua alama kulingana na mtihani uliochaguliwa kwenye spinner
                         const s1 = studentScores[sub]?.[col1Val] || "-";
                         const s2 = studentScores[sub]?.[col2Val] || "-";
                         const s3 = studentScores[sub]?.[col3Val] || "-";
-                        
-                        subjectsHtml += `
-                            <tr>
-                                <td>${subjIndex++}</td>
-                                <td class="subject-name yellow-col">${sub}</td>
-                                <td>${s1}</td>
-                                <td>${s2}</td>
-                                <td>${s3}</td>
-                                <td></td> <!-- Final Score -->
-                                <td></td> <!-- Grade -->
-                                <td></td> <!-- Comments -->
-                            </tr>
-                        `;
+                        subjectsHtml += `<tr><td>${subjIndex++}</td><td class="subject-name yellow-col">${sub}</td><td>${s1}</td><td>${s2}</td><td>${s3}</td><td></td><td></td><td></td></tr>`;
                     });
 
-                    // Jenga Report Card nzima
                     const reportCard = document.createElement('div');
                     reportCard.className = "report-container";
                     reportCard.innerHTML = `
@@ -221,91 +149,51 @@
                             <h3>${schoolInfo.schoolName || 'SCHOOL NAME'}</h3>
                             <h4>STUDENT'S REPORT FOR ${student.kidato.toUpperCase()} - ${selectedTerm}</h4>
                         </div>
-                        <div class="header-info">
-                            <span>Phone: ${schoolInfo.phone || '-'}</span>
-                            <span>P.O.BOX ${schoolInfo.pobox || '-'}</span>
-                        </div>
-                        <div class="header-info">
-                            <span>Email: ${schoolInfo.email || '-'}</span>
-                            <span class="header-year">${schoolInfo.currentYear || '2026'}</span>
-                        </div>
+                        <div class="header-info"><span>Phone: ${schoolInfo.phone || '-'}</span><span>P.O.BOX ${schoolInfo.pobox || '-'}</span></div>
+                        <div class="header-info"><span>Email: ${schoolInfo.email || '-'}</span><span class="header-year">${schoolInfo.currentYear || '2026'}</span></div>
                         <div class="student-info">
                             <span>STUDENT NAME: <u>${student.jina.toUpperCase()}</u></span>
                             <span>STREAM: <u>${student.mkondo.toUpperCase()}</u></span>
                             <span>SEX: <u>${student.jinsia}</u></span>
                         </div>
-
                         <table>
                             <thead>
                                 <tr>
-                                    <th rowspan="2">SUBJ<br>S/N</th>
-                                    <th rowspan="2">SUBJECT</th>
+                                    <th rowspan="2">SUBJ<br>S/N</th><th rowspan="2">SUBJECT</th>
                                     <th colspan="3">STUDENT'S CONTINUOUS ASSESSMENT</th>
-                                    <th rowspan="2">FINAL<br>SCORE</th>
-                                    <th rowspan="2">GRADE</th>
-                                    <th rowspan="2">COMMENTS</th>
+                                    <th rowspan="2">FINAL<br>SCORE</th><th rowspan="2">GRADE</th><th rowspan="2">COMMENTS</th>
                                 </tr>
-                                <tr>
-                                    <!-- Vichwa vinabadilika kulingana na Spinner zilizochaguliwa -->
-                                    <th>${col1Name.toUpperCase()}</th>
-                                    <th>${col2Name.toUpperCase()}</th>
-                                    <th>${col3Name.toUpperCase()}</th>
-                                </tr>
+                                <tr><th>${col1Name.toUpperCase()}</th><th>${col2Name.toUpperCase()}</th><th>${col3Name.toUpperCase()}</th></tr>
                             </thead>
                             <tbody>
                                 ${subjectsHtml}
                                 ${subjectsList.length < 15 ? Array(15 - subjectsList.length).fill(`<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('') : ''}
                             </tbody>
                         </table>
-
                         <div class="section">
                             <span class="section-title">A: PERFORMANCE ANALYSIS</span>
-                            <div class="flex-row">
-                                <div class="flex-item">Total of all exam score is: _________________</div>
-                                <div class="flex-item">Generally average score is: _________________</div>
-                            </div>
-                            <div class="flex-row">
-                                <div class="flex-item">Position in class: _________________</div>
-                                <div class="flex-item">Division: _________________ Points: _________________</div>
-                            </div>
+                            <div class="flex-row"><div class="flex-item">Total of all exam score is: _________________</div><div class="flex-item">Generally average score is: _________________</div></div>
+                            <div class="flex-row"><div class="flex-item">Position in class: _________________</div><div class="flex-item">Division: _________________ Points: _________________</div></div>
                         </div>
-
                         <div class="section">
                             <span class="section-title">B: ATTENDANCE AND BEHAVIOUR ANALYSIS</span>
                             <div class="flex-row">
                                 <div class="flex-item">Average behaviour is: <b>NZURI</b></div>
-                                <div class="flex-item">Class Teacher: <i>${schoolInfo.classTeacher || '_________________'}</i></div>
+                                <div class="flex-item">Class Teacher: <i>${classTeacherName}</i></div>
                             </div>
                         </div>
-
                         <div class="behavior-box">
                             <b>STUDENT'S BEHAVIOURS</b><br>
-                            901: Bidii ya Kazi= B &nbsp; 902: Mahudhurio Darasani= A &nbsp; 903: Kutunza mali za shule= B &nbsp; 904: Utii kazini/darasani= B <br>
-                            905: Uelewano na ushirikiano= A &nbsp; 906: Heshima kwa wote= A &nbsp; 907: Kumudu uongozi= C &nbsp; 908: Adabu= B &nbsp; 909: Kujua usafi binafsi= B <br>
-                            910: Kukubali ushauri= B &nbsp; 911: Kuthamini kazi= B &nbsp; 912: Kujituma= B &nbsp; 913: Kushiriki michezo= A
+                            ${schoolInfo.behaviorText || 'Maelezo ya tabia hayajawekwa kwenye mipangilio.'}
                         </div>
-
                         <div class="section" style="background:#f0f0f0;">
-                            <b>C: TESTING STANDARDS</b><br>
-                            A= Excellent &nbsp; B= Very good &nbsp; C= Good &nbsp; D= Satisfactory &nbsp; F= Unsatisfactory
+                            <b>C: TESTING STANDARDS</b><br>A= Excellent &nbsp; B= Very good &nbsp; C= Good &nbsp; D= Satisfactory &nbsp; F= Unsatisfactory
                         </div>
-
                         <div class="section">
                             <span class="section-title">D: IMPORTANT INSTRUCTIONS</span>
-                            <div class="flex-row">
-                                <div>The school closed at: <b>${schoolInfo.closedDate || 'Desemba 05, 2025'}</b></div>
-                                <div>School will open at: <b>${schoolInfo.openDate || 'Januari 13, 2026'}</b></div>
-                            </div>
-                            <div class="flex-row">
-                                <div>When he/she return to school, he/she come with:</div>
-                                <div>
-                                    i. Afike na vifaa vya usafi hasa fagio<br>
-                                    ii. Michango ya chakula kama ilivyokubaliwa<br>
-                                    iii. Vifaa vyote muhimu vya kujifunzia
-                                </div>
-                            </div>
+                            <div class="flex-row"><div>The school closed at: <b>${schoolInfo.closedDate || 'Desemba 05, 2025'}</b></div><div>School will open at: <b>${schoolInfo.openDate || 'Januari 13, 2026'}</b></div></div>
+                            <div class="flex-row"><div>When he/she return to school, he/she come with:</div><div>${schoolInfo.instructions || 'Maelezo hayajawekwa'}</div></div>
                         </div>
-
                         <div class="flex-row" style="margin-top:10px;">
                             <div class="flex-item">Head of School: <b>${schoolInfo.headOfSchool || '___________________'}</b></div>
                             <div class="flex-item" style="text-align:right;">Sahihi: ___________________</div>
@@ -313,11 +201,7 @@
                     `;
                     container.appendChild(reportCard);
                 });
-
-            } catch (error) {
-                console.error(error);
-                container.innerHTML = "<div style='text-align:center; color:red;'>Kuna kosa limetokea wakati wa kutengeneza ripoti.</div>";
-            }
+            } catch (error) { container.innerHTML = "<div style='text-align:center; color:red;'>Kuna kosa limetokea.</div>"; }
         }
     </script>
 </body>
