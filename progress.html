@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress - Kaiza School</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; margin: 0; padding: 20px; }
+        .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .header a { color: white; font-size: 20px; text-decoration: none; }
+        .filter-box { background: white; padding: 15px; border-radius: 10px; display: flex; gap: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .filter-box select { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+        .progress-container { background: white; border-radius: 10px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .subject-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .subject-row:last-child { border-bottom: none; }
+        .subj-name { font-weight: bold; color: #001f5c; flex: 1; font-size: 14px; }
+        .subj-count { width: 80px; text-align: center; font-size: 13px; color: #555; }
+        .bar-container { flex: 2; height: 15px; background: #e0e0e0; border-radius: 10px; margin: 0 15px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s; }
+        .bar-green { background-color: #28a745; }
+        .bar-yellow { background-color: #ffcc00; }
+        .bar-red { background-color: #dc3545; }
+        .percent-badge { padding: 4px 10px; border-radius: 12px; font-weight: bold; font-size: 13px; color: white; width: 50px; text-align: center; }
+        .bg-green { background-color: #28a745; } .bg-yellow { background-color: #ffcc00; color:#333; } .bg-red { background-color: #dc3545; }
+        .total-box { background: #001f5c; color: white; padding: 15px; border-radius: 10px; display: flex; justify-content: space-around; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header"><a href="dashboard.html">←</a><div><h2>Progress ya Ujazaji</h2></div></div>
+    
+    <div class="filter-box">
+        <select id="selectClass" onchange="loadProgress()">
+            <option value="FormOne">Form One</option><option value="FormTwo">Form Two</option><option value="FormThree">Form Three</option><option value="FormFour">Form Four</option>
+        </select>
+        <select id="selectTest" onchange="loadProgress()">
+            <option value="Test1">Test 1</option><option value="Test2">Test 2</option><option value="Midterm">Midterm</option><option value="Exam">Exam</option>
+        </select>
+    </div>
+
+    <div class="progress-container" id="progressContainer">
+        <p style="text-align:center;">Inapakia...</p>
+    </div>
+
+    <div class="total-box">
+        <div>Jumla ya Masomo: <span id="totalSubjects">0</span></div>
+        <div>Asilimia: <span id="overallPercent">0%</span></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function loadProgress() {
+            const selectedClass = document.getElementById('selectClass').value;
+            const selectedTest = document.getElementById('selectTest').value;
+            const container = document.getElementById('progressContainer');
+            container.innerHTML = "<p style='text-align:center;'>Inahesabu...</p>";
+
+            try {
+                // 1. Pata Masomo
+                const listsDoc = await getDoc(doc(db, "settings", "lists"));
+                let subjects = listsDoc.exists() ? listsDoc.data().subjects : [];
+
+                // 2. Pata Targets (Idadi iliyowekwa kwenye Tools)
+                const targetsDoc = await getDoc(doc(db, "settings", "targets"));
+                let targets = targetsDoc.exists() ? targetsDoc.data() : {};
+
+                // 3. Pata Jumla ya Wanafunzi Waliyosajiliwa kwenye Mfumo (Kama Target haipo)
+                const qStudents = query(collection(db, "students"), where("kidato", "==", selectedClass));
+                const studentsSnap = await getDocs(qStudents);
+                let registeredStudentsCount = studentsSnap.size;
+
+                // 4. Pata Alama Zote za Mtihani huu
+                const qScores = query(collection(db, "scores"), where("kidato", "==", selectedClass), where("mtihani", "==", selectedTest));
+                const scoresSnap = await getDocs(qScores);
+                
+                // Hesabu ni wanafunzi wangapi wamejazwa kwa kila somo
+                let subjectCounts = {};
+                subjects.forEach(sub => subjectCounts[sub] = new Set());
+
+                scoresSnap.forEach(doc => {
+                    const data = doc.data();
+                    if(subjectCounts[data.somo]) {
+                        subjectCounts[data.somo].add(data.studentId);
+                    }
+                });
+
+                container.innerHTML = "";
+                let totalPercentSum = 0;
+
+                subjects.forEach(sub => {
+                    let scoredCount = subjectCounts[sub].size;
+                    
+                    // === HAPA NDIPO LOGIC MPYA ILIPO ===
+                    // Kama kuna idadi iliyowekwa kwenye Tools, tumia hiyo. Kama haipo, tumia idadi ya waliosajiliwa.
+                    let denominator = registeredStudentsCount;
+                    if(targets[selectedClass] && targets[selectedClass][sub]) {
+                        denominator = targets[selectedClass][sub];
+                    }
+
+                    let percent = denominator > 0 ? Math.round((scoredCount / denominator) * 100) : 0;
+                    if(percent > 100) percent = 100; // Zuia isizidi 100% kama idadi ya wanafunzi imezidi target
+
+                    totalPercentSum += percent;
+
+                    let barClass = "bar-red"; let bgClass = "bg-red";
+                    if(percent >= 80) { barClass = "bar-green"; bgClass = "bg-green"; }
+                    else if(percent >= 50) { barClass = "bar-yellow"; bgClass = "bg-yellow"; }
+
+                    container.innerHTML += `
+                        <div class="subject-row">
+                            <div class="subj-name">${sub}</div>
+                            <div class="subj-count">${scoredCount} / ${denominator}</div>
+                            <div class="bar-container"><div class="bar-fill ${barClass}" style="width: ${percent}%"></div></div>
+                            <div class="percent-badge ${bgClass}">${percent}%</div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('totalSubjects').innerText = `${subjects.length}`;
+                let overall = subjects.length > 0 ? Math.round(totalPercentSum / subjects.length) : 0;
+                document.getElementById('overallPercent').innerText = `${overall}%`;
+
+            } catch (error) { console.error(error); container.innerHTML = "Kosa la kupata data."; }
+        }
+        loadProgress();
+    </script>
+</body>
+</html>
