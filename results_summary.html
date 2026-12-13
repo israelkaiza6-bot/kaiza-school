@@ -22,7 +22,7 @@
         .header-text h4 { margin: 5px 0; color: #001f5c; }
 
         /* Meza ya Wanafunzi */
-        .table-responsive { overflow-x: auto; width: 100%; margin-bottom: 20px; }
+        .table-responsive { overflow-x: auto; width: 100%; margin-bottom: 20px; display: block; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #000; padding: 6px 8px; text-align: center; font-size: 12px; }
         th { background-color: #f0f0f0; font-weight: bold; }
@@ -59,10 +59,9 @@
             .controls { display: none; }
             .print-area { border: none; padding: 0; box-shadow: none; max-width: 100%; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            .summary-page { page-break-before: always; }
+            .summary-page { page-break-before: always; } /* Summary ianze ukurasa mpya */
             th { background-color: #f0f0f0 !important; }
             
-            /* Kwa kuwa tuko landscape, tunaruhusu jedwali lijae */
             table { width: 100%; }
             .td-details { font-size: 12px; }
         }
@@ -129,18 +128,31 @@
             area.innerHTML = "<p style='text-align:center; font-size:16px;'>Inahesabu... Tafadhali subiri.</p>";
 
             try {
+                // 1. Pata Taarifa za Shule
                 const infoDoc = await getDoc(doc(db, "settings", "general"));
                 let schoolName = "SCHOOL NAME", district = "DISTRICT";
                 if(infoDoc.exists()) { schoolName = infoDoc.data().schoolName; district = infoDoc.data().district; }
 
+                // 2. Pata Masomo
                 const listsDoc = await getDoc(doc(db, "settings", "lists"));
                 let subjects = listsDoc.exists() ? listsDoc.data().subjects : [];
+                if(subjects.length === 0) {
+                    area.innerHTML = "<p style='text-align:center; color:red;'>Hakuna masomo yaliyowekwa kwenye Mipangilio (Tools).</p>";
+                    return;
+                }
 
+                // 3. Pata Wanafunzi
                 const qStudents = query(collection(db, "students"), where("kidato", "==", selectedClass));
                 const studentsSnap = await getDocs(qStudents);
                 let students = [];
                 studentsSnap.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
                 
+                if(students.length === 0) {
+                    area.innerHTML = `<p style='text-align:center; color:red;'>Hakuna wanafunzi waliyosajiliwa kwenye ${selectedClass}.</p>`;
+                    return;
+                }
+
+                // 4. Pata Alama
                 const qScores = query(collection(db, "scores"), where("kidato", "==", selectedClass), where("mtihani", "==", selectedTest));
                 const scoresSnap = await getDocs(qScores);
                 
@@ -151,11 +163,12 @@
                     scoresMap[data.studentId][data.somo] = data.alama;
                 });
 
+                // 5. Hesabu za Kila Mwanafunzi
                 let totalRegistered = students.length;
                 let totalSat = 0;
                 let totalAbsent = 0;
-                let divCounts = { 'I': 0, 'II': 0, 'III': 0, 'IV': 0, '0': 0 };
                 let incCount = 0;
+                let divCounts = { 'I': 0, 'II': 0, 'III': 0, 'IV': 0, '0': 0 };
                 let schoolTotalPoints = 0;
                 let bestStudent = { name: "", points: 99, division: "" };
                 let subjectStats = {};
@@ -223,6 +236,7 @@
                     });
                 });
 
+                // Panga matokeo (Waliokamilisha kwanza, kisha wengine)
                 detailedResults.sort((a, b) => {
                     if (a.points === "-" && b.points !== "-") return 1;
                     if (a.points !== "-" && b.points === "-") return -1;
@@ -230,8 +244,10 @@
                     return a.points - b.points;
                 });
 
+                // Weka Position
                 detailedResults.forEach((res, index) => res.position = index + 1);
 
+                // 6. Tengeneza HTML
                 let html = `
                     <div class="header-text">
                         <h3>PRIME MINISTER'S OFFICE</h3>
@@ -342,19 +358,4 @@
                             <tbody>
                 `;
 
-                let subjectArray = [];
-                for(let sub in subjectStats) {
-                    let s = subjectStats[sub];
-                    s.name = sub;
-                    s.absent = s.reg - s.sat;
-                    s.gpa = s.sat > 0 ? (s.totalPoints / s.sat).toFixed(2) : 0;
-                    s.competency = s.gpa <= 2.0 ? "A" : s.gpa <= 3.0 ? "B" : s.gpa <= 4.0 ? "C" : s.gpa <= 4.5 ? "D" : "F";
-                    subjectArray.push(s);
-                }
-                subjectArray.sort((a,b) => a.gpa - b.gpa);
-
-                subjectArray.forEach((sub, index) => {
-                    let compClass = sub.competency === 'A' || sub.competency === 'B' ? 'div-I' : sub.competency === 'C' ? 'div-III' : 'div-0';
-                    html += `
-                        <tr>
- 
+               
