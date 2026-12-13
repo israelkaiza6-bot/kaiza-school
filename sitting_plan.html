@@ -2,129 +2,331 @@
 <html lang="sw">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Sitting Plan - Kaiza School</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #eef2f5; padding: 20px; margin: 0; }
-        .controls { background: white; padding: 20px; border-radius: 10px; max-width: 800px; margin: auto; margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        .form-group { display: flex; flex-direction: column; }
-        .form-group label { font-size: 12px; font-weight: bold; color: #001f5c; margin-bottom: 5px; }
-        .form-group input, .form-group select { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-        .btn-gen { grid-column: span 2; padding: 15px; background: #001f5c; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        .btn-print { grid-column: span 2; padding: 15px; background: #28a745; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; display: none; }
-
-        /* Sehemu ya Kuchapisha */
-        .plan-area { background: white; padding: 20px; max-width: 1000px; margin: auto; border: 2px solid #000; display: none; }
-        .plan-header { text-align: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
-        .plan-header h2 { margin: 0; color: #001f5c; }
+        :root { --blue: #001f5c; --gold: #ffcc00; --success: #28a745; }
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f5; margin: 0; padding: 20px; }
         
-        .room-board { background: #006400; color: white; text-align: center; padding: 15px; font-size: 20px; font-weight: bold; border: 3px solid #333; width: 50%; margin: 0 auto 30px auto; }
-        
-        .desks-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
-        .desk { background: #ff9800; border: 2px solid #e65100; border-radius: 8px; padding: 15px 5px; text-align: center; font-weight: bold; color: white; font-size: 14px; box-shadow: 0 4px 0 #bf360c; }
-        .desk.empty { background: #f5f5f5; border: 2px dashed #ccc; box-shadow: none; color: #ccc; }
+        /* Header ya Simu */
+        .app-header { background: var(--blue); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; margin-bottom: 20px; border-bottom: 4px solid var(--gold); }
+        .app-header a { color: white; font-size: 20px; text-decoration: none; }
+        .app-header h1 { font-size: 18px; margin: 0; }
 
+        /* Fomu ya Kujaza */
+        .form-card { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .input-control { display: flex; flex-direction: column; }
+        .input-control label { font-size: 11px; font-weight: 600; color: #666; margin-bottom: 3px; }
+        .input-control input, .input-control select { padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        
+        .btn { padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 10px; color: white; font-size: 14px; }
+        .btn-primary { background: var(--blue); }
+        .btn-print { background: var(--success); }
+
+        /* ========================================================= */
+        /* CSS ZA MWONEKANO WA SIMU NA DARASA (SCREEN)               */
+        /* ========================================================= */
+        .room-wrapper { background: #e0e0e0; padding: 10px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        
+        .school-banner { background: var(--blue); color: white; text-align: center; padding: 15px; border-radius: 8px 8px 0 0; border-bottom: 4px solid var(--gold); }
+        .school-banner h1 { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+        .school-banner h2 { font-size: 14px; font-weight: 500; margin: 5px 0 0 0; color: var(--gold); }
+        .school-banner p { font-size: 12px; margin: 5px 0 0 0; }
+
+        .classroom { 
+            position: relative; 
+            background: #fdfbf7;
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 8px solid #5d4037;
+            border-top: none;
+            padding: 30px 20px; 
+            min-height: 400px;
+            overflow: hidden;
+        }
+
+        .blackboard { 
+            background: #1b5e20; color: white; text-align: center; padding: 10px; font-weight: bold; 
+            width: 60%; margin: 0 auto; border: 6px solid #8d6e63; border-radius: 4px; margin-bottom: 15px; 
+            font-size: 18px; letter-spacing: 2px; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .teachers-desk { 
+            background: #8d6e63; color: white; border: 2px solid #4e342e; width: 120px; height: 40px; 
+            margin: 0 auto 30px auto; text-align: center; font-size: 11px; font-weight: bold; border-radius: 4px;
+            box-shadow: 0 4px 0 #4e342e; display: flex; align-items: center; justify-content: center;
+        }
+
+        .door { position: absolute; left: 0; top: 120px; width: 25px; height: 80px; background: #8d6e63; border-radius: 0 5px 5px 0; border: 3px solid #4e342e; border-left: none; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        .door::after { content: "Door"; position: absolute; left: 35px; top: 30px; font-size: 11px; font-weight: bold; color: #4e342e; background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 3px; }
+        
+        .windows { position: absolute; right: 0; top: 100px; width: 25px; height: 160px; background: #b3e5fc; border-radius: 5px 0 0 5px; border: 3px solid #4e342e; border-right: none; box-shadow: -2px 2px 5px rgba(0,0,0,0.2); }
+        .windows::after { content: "Windows"; position: absolute; right: 35px; top: 60px; font-size: 11px; font-weight: bold; color: #4e342e; transform: rotate(90deg); white-space: nowrap; background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 3px; }
+
+        .desks-grid { display: flex; justify-content: space-evenly; gap: 10px; margin: 0 15px; }
+        .desk-column { display: flex; flex-direction: column; gap: 12px; }
+        
+        .desk { 
+            width: 65px; height: 55px; border-radius: 6px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; font-size: 12px; font-weight: 800; text-align: center; 
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2), 0 6px 10px rgba(0,0,0,0.1); transition: 0.2s;
+        }
+        .col-even .desk { background: linear-gradient(135deg, #ffd54f, #ffb300); color: #4e342e; } 
+        .col-odd .desk { background: linear-gradient(135deg, #ff8a65, #f4511e); color: white; } 
+        .desk .sn-text { font-size: 11px; font-weight: 800; margin-bottom: 0px; line-height: 1.1;}
+        .desk .num-text { font-size: 14px; font-weight: 900; line-height: 1.1;}
+
+        .signature-area { display: flex; justify-content: space-between; margin-top: 20px; font-size: 12px; padding: 0 15px; color: #333; font-weight: 600;}
+
+        /* ========================================================= */
+        /* CSS ZA KUTUMIKA KWENYE KUPRINT (PORTRAIT A4)              */
+        /* ========================================================= */
         @media print {
-            body { background: white; padding: 0; }
-            .controls, .btn-print { display: none !important; }
-            .plan-area { border: none; display: block !important; }
-            .desk { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @page { size: A4 portrait; margin: 0.2cm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: white; margin: 0; padding: 0; }
+            .app-header, .no-print, .form-card { display: none !important; }
+            
+            .content-wrap { padding: 0; margin: 0; width: 100%; height: 100vh; }
+            #seating-output { width: 100%; height: 100%; }
+
+            .room-wrapper { 
+                width: 100%; height: 100%; display: flex; flex-direction: column;
+                page-break-after: always; page-break-inside: avoid;
+                box-shadow: none; margin: 0; padding: 0; background: white;
+            }
+            .room-wrapper:last-child { page-break-after: auto; }
+
+            .school-banner { padding: 10px; margin-bottom: 0; border-radius: 0; flex-shrink: 0; }
+            .school-banner h1 { font-size: 18pt; }
+            .school-banner h2 { font-size: 12pt; }
+            .school-banner p { font-size: 10pt; }
+
+            .classroom { 
+                flex: 1; display: flex; flex-direction: column;
+                border-width: 6px; border-color: #5d4037; padding: 5mm 8mm; margin: 0;
+                background: #fdfbf7; background-image: radial-gradient(#e0e0e0 1px, transparent 1px); background-size: 20px 20px;
+            }
+
+            .blackboard { margin: 0 auto 4mm auto; padding: 2mm; font-size: 14pt; width: 50%; border-width: 4px; border-color: #8d6e63; }
+            .teachers-desk { margin: 0 auto 5mm auto; height: 8mm; font-size: 10pt; border: 2px solid #4e342e; background: #8d6e63 !important; color: white; }
+            
+            .door { display: block; top: 100px; width: 20px; height: 70px; border-width: 2px; } 
+            .door::after { font-size: 9pt; left: 25px; }
+            .windows { display: block; top: 80px; width: 20px; height: 130px; border-width: 2px; }
+            .windows::after { font-size: 9pt; right: 25px; }
+
+            .desks-grid { flex: 1; display: flex; justify-content: space-evenly; width: 100%; margin: 0; gap: 3mm; }
+            .desk-column { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; height: 100%; gap: 2mm; }
+
+            .desk { flex: 1; width: 100%; height: auto; min-height: 20mm; box-shadow: 0 3px 0 rgba(0,0,0,0.2); border: none; border-radius: 4px; }
+            .col-even .desk { background: linear-gradient(135deg, #ffd54f, #ffb300) !important; color: #4e342e !important; } 
+            .col-odd .desk { background: linear-gradient(135deg, #ff8a65, #f4511e) !important; color: white !important; } 
+
+            .desk .sn-text { font-size: 20pt !important; font-weight: 900 !important; margin-bottom: 1mm; line-height: 1; }
+            .desk .num-text { font-size: 20pt !important; font-weight: 900 !important; line-height: 1; }
+
+            /* Ficha nafasi zilizobaki tupu kwenye print */
+            .desk.empty { visibility: hidden !important; border: none !important; background: transparent !important; box-shadow: none !important; }
+
+            .signature-area { margin-top: 4mm; padding: 0 10mm; font-size: 11pt; flex-shrink: 0; }
         }
     </style>
 </head>
 <body>
 
-    <div class="controls">
-        <div class="form-group">
-            <label>Jumla ya Wanafunzi:</label>
-            <input type="number" id="totalStudents" value="40">
-        </div>
-        <div class="form-group">
-            <label>Idadi ya Vyumba (Rooms):</label>
-            <input type="number" id="totalRooms" value="1">
-        </div>
-        <div class="form-group">
-            <label>Namba ya Kuanzia:</label>
-            <input type="number" id="startNumber" value="1">
-        </div>
-        <div class="form-group">
-            <label>Namba ya Chumba (Inayoonyeshwa):</label>
-            <input type="text" id="roomName" value="Room 1">
-        </div>
-        <div class="form-group">
-            <label>Kidato:</label>
-            <select id="formName"><option>Form One</option><option>Form Two</option><option>Form Three</option><option>Form Four</option></select>
-        </div>
-        <div class="form-group">
-            <label>Mtihani:</label>
-            <select id="testName"><option>Test 1</option><option>Test 2</option><option>Midterm</option><option>Exam</option></select>
-        </div>
-        <button class="btn-gen" onclick="generatePlan()">Tengeneza Mpangilio</button>
-        <button class="btn-print" id="btnPrint" onclick="window.print()">🖨️ Print / PDF</button>
+    <div class="app-header no-print">
+        <a href="dashboard.html"><i class="fas fa-arrow-left"></i></a>
+        <h1>Sitting Plan</h1>
+        <div style="width: 20px;"></div>
     </div>
 
-    <div class="plan-area" id="planArea">
-        <div class="plan-header">
-            <h2 id="schoolNameDisplay">KIDAHWE SECONDARY SCHOOL</h2>
-            <h3 id="examInfoDisplay">Form One Test 1 Examination</h3>
-            <p>Examination Room: <b id="roomDisplay">Room 1</b></p>
+    <div class="content-wrap">
+        <div class="form-card no-print">
+            <div class="controls-grid">
+                <div class="input-control">
+                    <label>Chagua Kidato</label>
+                    <select id="set-form"></select>
+                </div>
+                <div class="input-control">
+                    <label>Chagua Test</label>
+                    <select id="set-test">
+                        <option value="Test1">Test 1</option>
+                        <option value="Test2">Test 2</option>
+                        <option value="Midterm">Midterm</option>
+                        <option value="Exam">Exam</option>
+                    </select>
+                </div>
+                <div class="input-control">
+                    <label>No. za Kuanza (Fesi 1)</label>
+                    <input type="number" id="set-start" value="1">
+                </div>
+                <div class="input-control">
+                    <label>Tarehe ya Mtihani</label>
+                    <input type="text" id="set-date" placeholder="Mfano: July 2026">
+                </div>
+                <div class="input-control">
+                    <label>Jumla ya Wanafunzi</label>
+                    <input type="number" id="set-total-students" value="40">
+                </div>
+                <div class="input-control">
+                    <label>Idadi ya Vyumba (Madarasa)</label>
+                    <input type="number" id="set-total-rooms" value="1">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="generateSeatingPlan()">
+                <i class="fas fa-check"></i> Weka / Tengeneza Mpango
+            </button>
+            <button class="btn btn-print" onclick="window.print()">
+                <i class="fas fa-print"></i> PRINT / SAVE PDF
+            </button>
         </div>
-        
-        <div class="room-board">BLACKBOARD</div>
-        
-        <div class="desks-grid" id="desksGrid">
-            <!-- Madawati yataingizwa hapa -->
-        </div>
+
+        <div id="seating-output"></div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
         const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // Chukua jina la shule kiotomatiki
-        async function loadSchoolName() {
-            const infoDoc = await getDoc(doc(db, "settings", "general"));
-            if(infoDoc.exists()) document.getElementById('schoolNameDisplay').innerText = infoDoc.data().schoolName || "SCHOOL NAME";
-        }
-        loadSchoolName();
+        let setupData = { regNo: "S.0000", schoolName: "SCHOOL NAME", classes: [] };
 
-        window.generatePlan = function() {
-            const totalStudents = parseInt(document.getElementById('totalStudents').value) || 0;
-            const startNumber = parseInt(document.getElementById('startNumber').value) || 1;
-            const roomName = document.getElementById('roomName').value;
-            const formName = document.getElementById('formName').value;
-            const testName = document.getElementById('testName').value;
-
-            document.getElementById('examInfoDisplay').innerText = `${formName} ${testName} Examination`;
-            document.getElementById('roomDisplay').innerText = roomName;
-
-            const grid = document.getElementById('desksGrid');
-            grid.innerHTML = "";
-
-            // Tengeneza madawati
-            // Hapa tunatumia grid ya 5 columns kama kwenye picha yako
-            for (let i = 0; i < totalStudents; i++) {
-                let studentNumber = startNumber + i;
-                let formattedNumber = studentNumber.toString().padStart(4, '0');
-                // Badilisha "S.4711" hapa kama unataka kuchukua kutoka settings
-                let regNo = `S.4711-${formattedNumber}`; 
-
-                grid.innerHTML += `<div class="desk">${regNo}</div>`;
-            }
-
-            // Jaza nafasi zilizobaki tupu ili grid ikae vizuri (mfano 5x8=40)
-            let remainder = totalStudents % 5;
-            if(remainder !== 0) {
-                for(let i=0; i < (5 - remainder); i++) {
-                    grid.innerHTML += `<div class="desk empty"></div>`;
+        window.onload = async function() {
+            try {
+                // 1. Chukua Jina la Shule na Reg No kutoka Tools Page (Settings)
+                const infoDoc = await getDoc(doc(db, "settings", "general"));
+                if(infoDoc.exists()) {
+                    setupData.regNo = infoDoc.data().schoolRegNo || "S.0000";
+                    setupData.schoolName = infoDoc.data().schoolName || "KAIZA SCHOOL";
                 }
+
+                // 2. Chukua Madarasa kutoka Settings Lists
+                const listsDoc = await getDoc(doc(db, "settings", "lists"));
+                if(listsDoc.exists()) {
+                    setupData.classes = listsDoc.data().classes || ["FormOne", "FormTwo", "FormThree", "FormFour"];
+                } else {
+                    setupData.classes = ["FormOne", "FormTwo", "FormThree", "FormFour"];
+                }
+
+                // 3. Jaza Dropdown ya Kidato
+                const formSelect = document.getElementById('set-form');
+                formSelect.innerHTML = '';
+                setupData.classes.forEach(c => {
+                    formSelect.innerHTML += `<option value="${c}">${c.replace("Form", "Form ")}</option>`;
+                });
+
+                // 4. Weka Tarehe ya Leo
+                const today = new Date();
+                const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                document.getElementById('set-date').value = months[today.getMonth()] + " " + today.getFullYear();
+
+                // 5. Tengeneza Mpango Mara Moja
+                generateSeatingPlan();
+
+            } catch(err) {
+                alert("Kosa la kupata data: " + err.message);
+            }
+        };
+
+        window.generateSeatingPlan = function() {
+            const form = document.getElementById('set-form').value;
+            const test = document.getElementById('set-test').value;
+            const date = document.getElementById('set-date').value;
+            const startNum = parseInt(document.getElementById('set-start').value) || 1;
+            const totalStudents = parseInt(document.getElementById('set-total-students').value) || 0;
+            const totalRooms = parseInt(document.getElementById('set-total-rooms').value) || 1;
+
+            if(totalStudents <= 0 || totalRooms <= 0) {
+                alert('Jaza idadi sahihi ya wanafunzi na vyumba.');
+                return;
             }
 
-            document.getElementById('planArea').style.display = 'block';
-            document.getElementById('btnPrint').style.display = 'block';
+            const basePerRoom = Math.floor(totalStudents / totalRooms);
+            const remainder = totalStudents % totalRooms;
+            let studentsPerRoom = [];
+            for (let i = 0; i < totalRooms; i++) {
+                studentsPerRoom.push(basePerRoom + (i < remainder ? 1 : 0));
+            }
+
+            let outputHtml = "";
+            let currentStudentNum = startNum;
+
+            for (let r = 0; r < totalRooms; r++) {
+                let roomStudents = studentsPerRoom[r];
+                
+                let baseCol = Math.floor(roomStudents / 5);
+                let remCol = roomStudents % 5;
+                let colCounts = [];
+                for (let c = 0; c < 5; c++) {
+                    colCounts.push(baseCol + (c < remCol ? 1 : 0));
+                }
+
+                let maxRowsInRoom = Math.max.apply(null, colCounts);
+                let colsHtml = "";
+                let isDown = true;
+
+                for (let c = 0; c < 5; c++) {
+                    let numDesks = colCounts[c];
+                    let colClass = (c % 2 === 0) ? 'col-odd' : 'col-even';
+                    let desksInThisCol = [];
+
+                    if (isDown) {
+                        for (let d = 0; d < numDesks; d++) { desksInThisCol.push(currentStudentNum++); }
+                    } else {
+                        for (let d = 0; d < numDesks; d++) { desksInThisCol.push(currentStudentNum++); }
+                        desksInThisCol.reverse(); // Snake numbering
+                    }
+
+                    // Jaza nafasi zilizobaki kwa EMPTY ili grid ishike vizuri
+                    for (let e = numDesks; e < maxRowsInRoom; e++) {
+                        desksInThisCol.push("EMPTY");
+                    }
+
+                    let colHtml = '<div class="desk-column ' + colClass + '">';
+                    for (let k = 0; k < desksInThisCol.length; k++) {
+                        if (desksInThisCol[k] === "EMPTY") {
+                            colHtml += '<div class="desk empty"></div>';
+                        } else {
+                            let formattedNum = ("0000" + desksInThisCol[k]).slice(-4);
+                            colHtml += '<div class="desk"><span class="sn-text">' + setupData.regNo + '</span><span class="num-text">' + formattedNum + '</span></div>';
+                        }
+                    }
+                    colHtml += '</div>';
+                    
+                    colsHtml += colHtml;
+                    isDown = !isDown;
+                }
+
+                let roomHtml = 
+                    '<div class="room-wrapper">' +
+                        '<div class="school-banner">' +
+                            '<h1>' + setupData.schoolName + '</h1>' +
+                            '<h2>' + form.replace("Form", "Form ") + ' ' + test + ' Examination</h2>' +
+                            '<p>Examination done on ' + date + '</p>' +
+                        '</div>' +
+                        '<div class="classroom">' +
+                            '<div class="blackboard">Blackboard</div>' +
+                            '<div class="teachers-desk">Teacher\'s Desk</div>' +
+                            '<div class="door"></div>' +
+                            '<div class="windows"></div>' +
+                            '<div class="desks-grid">' + colsHtml + '</div>' +
+                        '</div>' +
+                        '<div class="signature-area">' +
+                            '<div><strong>Invigilator Name:</strong> ________________________</div>' +
+                            '<div><strong>Invigilator Signature:</strong> ________________________</div>' +
+                        '</div>' +
+                    '</div>';
+
+                outputHtml += roomHtml;
+            }
+
+            document.getElementById('seating-output').innerHTML = outputHtml;
         }
     </script>
 </body>
