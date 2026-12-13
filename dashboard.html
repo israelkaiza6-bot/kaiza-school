@@ -23,14 +23,17 @@
         .stats-half p { margin: 0; color: #666; font-size: 13px; font-weight: bold; }
         .stats-half h4 { margin: 5px 0 0 0; color: #001f5c; font-size: 22px; }
         .boys-icon { color: #0056b3; } .girls-icon { color: #e83e8c; }
+        
         .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; }
         .action-btn { padding: 15px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-decoration: none; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
         .action-btn:active { transform: scale(0.95); }
         .action-btn .text h3 { margin: 0; font-size: 15px; } .action-btn .text p { margin: 2px 0 0 0; font-size: 11px; opacity: 0.8; }
         .action-btn .icon { font-size: 24px; }
         .btn-blue { background-color: #001f5c; color: white; } .btn-yellow { background-color: #ffcc00; color: #001f5c; }
+        
         .mini-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 0 20px 20px 20px; }
         .mini-btn { background: white; border: 1px solid #001f5c; color: #001f5c; padding: 10px; border-radius: 8px; text-align: center; font-size: 11px; font-weight: bold; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; cursor: pointer; text-decoration: none; }
+        
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #001f5c; display: flex; justify-content: space-around; padding: 10px 0; border-top: 3px solid #ffcc00; border-radius: 20px 20px 0 0; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; color: #8899bb; text-decoration: none; font-size: 11px; cursor: pointer; }
         .nav-item.active { color: #ffcc00; }
@@ -69,14 +72,14 @@
         </a>
     </div>
 
-    <!-- Vitufe Vidogo -->
+    <!-- Vitufe Vidogo (CAL, ICAL, N.K) -->
     <div class="mini-actions">
+        <a href="results_summary.html" class="mini-btn" style="background:#ffcc00; border-color:#001f5c;"><i class="fa-solid fa-chart-pie" style="color: #001f5c;"></i> <b>Matokeo (NECTA)</b></a>
         <a href="ical.html" class="mini-btn"><i class="fa-solid fa-list-check" style="color: #0056b3;"></i> ICAL</a>
         <a href="cal.html" class="mini-btn"><i class="fa-solid fa-clipboard-list" style="color: #28a745;"></i> CAL</a>
         <a href="sitting_plan.html" class="mini-btn"><i class="fa-solid fa-chair" style="color: #ff9800;"></i> Sitting Plan</a>
-        <a href="add_student.html" class="mini-btn"><i class="fa-solid fa-user-plus" style="color: #e83e8c;"></i> Ongeza Mwanafunzi</a>
-        <a href="students.html" class="mini-btn"><i class="fa-solid fa-users" style="color: #6f42c1;"></i> Wanafunzi</a>
-        <a href="#" class="mini-btn" onclick="alert('Kazi inaendelea...')"><i class="fa-solid fa-file-export" style="color: #17a2b8;"></i> Export/Import</a>
+        <a href="import_export.html" class="mini-btn"><i class="fa-solid fa-file-export" style="color: #17a2b8;"></i> Import/Export</a>
+        <a href="tools.html" class="mini-btn"><i class="fa-solid fa-gear" style="color: #6f42c1;"></i> Mipangilio</a>
     </div>
 
     <div class="bottom-nav">
