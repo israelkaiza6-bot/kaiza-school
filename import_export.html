@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import / Export - Kaiza School</title>
+    <!-- PapaParse Library kwa ajili ya CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; padding: 20px; margin: 0; }
+        .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; border-radius: 10px; margin-bottom: 20px; border-bottom: 4px solid #ffcc00; }
+        .header a { color: white; font-size: 20px; text-decoration: none; }
+        
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card h3 { margin-top: 0; color: #001f5c; border-bottom: 2px solid #ffcc00; padding-bottom: 10px; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { font-weight: bold; color: #333; display: block; margin-bottom: 5px; font-size: 14px; }
+        .form-group select, .form-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; color: white;}
+        .btn-blue { background-color: #001f5c; }
+        .btn-green { background-color: #28a745; }
+        .btn-orange { background-color: #fd7e14; }
+        
+        .alert { padding: 10px; border-radius: 8px; display: none; margin-top: 15px; text-align: center; font-weight: bold; }
+        .alert-success { background: #e6f9e6; color: #28a745; }
+        .alert-error { background: #ffe6e6; color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="dashboard.html">←</a>
+        <div><h2>Usimamizi wa Data (Import/Export)</h2></div>
+    </div>
+
+    <!-- 1. DOWNLOAD TEMPLATE -->
+    <div class="card">
+        <h3>1. Download Template (Kupakua Orodha ya Wanafunzi)</h3>
+        <p style="font-size: 13px; color: #666;">Pakua faili la Excel/CSV lenye majina ya wanafunzi waliopo. Unaweza kuongeza majina mapya kwenye faili hilo kisha ulipe uje ku-Import.</p>
+        <div class="form-group">
+            <label>Chagua Kidato:</label>
+            <select id="templateClass">
+                <option value="FormOne">Form One</option>
+                <option value="FormTwo">Form Two</option>
+                <option value="FormThree">Form Three</option>
+                <option value="FormFour">Form Four</option>
+            </select>
+        </div>
+        <button class="btn btn-blue" onclick="downloadTemplate()">⬇️ Download Template (CSV)</button>
+    </div>
+
+    <!-- 2. IMPORT WANAFUNZI -->
+    <div class="card">
+        <h3>2. Import Wanafunzi (Kupakia Majina Mapya)</h3>
+        <p style="font-size: 13px; color: #666;">Chagua faili la CSV ulilolijaza ili kuongeza wanafunzi kwenye mfumo. <b>Hakikisha umetumia template iliyopakuliwa hapo juu.</b></p>
+        <div class="form-group">
+            <label>Chagua Faili la CSV:</label>
+            <input type="file" id="importFile" accept=".csv">
+        </div>
+        <button class="btn btn-green" onclick="importStudents()">⬆️ Import Data</button>
+        <div id="importStatus" class="alert"></div>
+    </div>
+
+    <!-- 3. EXPORT MATOKEO -->
+    <div class="card">
+        <h3>3. Export Matokeo (Kupakua Alama za Mtihani)</h3>
+        <p style="font-size: 13px; color: #666;">Pakua matokeo ya mtihani husika katika faili la CSV kwa ajili ya kuchambua au kuhifadhi kwenye kompyuta.</p>
+        <div class="form-group">
+            <label>Chagua Kidato:</label>
+            <select id="exportClass">
+                <option value="FormOne">Form One</option>
+                <option value="FormTwo">Form Two</option>
+                <option value="FormThree">Form Three</option>
+                <option value="FormFour">Form Four</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Chagua Mtihani:</label>
+            <select id="exportExam">
+                <option value="Test1">Test 1</option>
+                <option value="Test2">Test 2</option>
+                <option value="Midterm">Midterm</option>
+                <option value="Exam">Exam</option>
+            </select>
+        </div>
+        <button class="btn btn-orange" onclick="exportResults()">📊 Export Matokeo (CSV)</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, query, where, addDoc, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let schoolRegNo = "S.4711";
+        let globalSubjects = [];
+
+        // Chukua taarifa za msingi kwanza
+        async function init() {
+            const infoDoc = await getDoc(doc(db, "settings", "general"));
+            if(infoDoc.exists()) schoolRegNo = infoDoc.data().schoolRegNo || "S.4711";
+            
+            const listsDoc = await getDoc(doc(db, "settings", "lists"));
+            if(listsDoc.exists()) globalSubjects = listsDoc.data().subjects || [];
+        }
+        init();
+
+        // Kazi ya 1: Download Template
+        window.downloadTemplate = async function() {
+            const cls = document.getElementById('templateClass').value;
+            try {
+                const q = query(collection(db, "students"), where("kidato", "==", cls));
+                const snap = await getDocs(q);
+                let students = [];
+                snap.forEach(doc => students.push(doc.data()));
+                
+                // Panga kwa alfabeti
+                students.sort((a, b) => a.jina.localeCompare(b.jina));
+
+                // Tengeneza muundo wa CSV
+                let csvData = [["Jina Kamili", "Jinsia (M/F)", "Mkondo (A/B/C)"]]; // Vichwa vya habari
+                
+                // Kama hakuna wanafunzi, weka mfano mmoja ili mtu ajue kuandika vipi
+                if(students.length === 0) {
+                    csvData.push(["Mfano: Juma John", "M", "A"]);
+                } else {
+                    students.forEach(s => {
+                        csvData.push([s.jina, s.jinsia, s.mkondo]);
+                    });
+                }
+
+                const csv = Papa.unparse(csvData);
+                downloadCSV(csv, `Template_Wanafunzi_${cls}.csv`);
+            } catch(e) { alert("Kosa: " + e.message); }
+        };
+
+        // Kazi ya 2: Import Wanafunzi
+        window.importStudents = function() {
+            const fileInput = document.getElementById('importFile');
+            const statusDiv = document.getElementById('importStatus');
+
+            if (!fileInput.files.length) {
+                alert("Tafadhali chagua faili la CSV kwanza.");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            
+            Papa.parse(file, {
+                header: true, // Tumia mstari wa kwanza kama vichwa
+                skipEmptyLines: true,
+                complete: async function(results) {
+                    statusDiv.style.display = 'block';
+                    statusDiv.className = 'alert alert-success';
+                    statusDiv.innerText = "Inapakia data... Tafadhali subiri.";
+
+                    try {
+                        let count = 0;
+                        // Chukua kidato kilichochaguliwa kwenye Template (au unaweza kuongeza spinner ya kuchagua kidato unachopakia)
+                        // Kwa sasa, tutahitaji mtu achague kidato kabla ya kupakia. 
+                        // Ili kurahisisha, tutatumia kile kichujio cha hapo juu (templateClass)
+                        const targetClass = document.getElementById('templateClass').value;
+                        
+                        for (const row of results.data) {
+                            // Chukua data kulingana na vichwa vya habari kwenye template
+                            const jina = row["Jina Kamili"];
+                            const jinsia = row["Jinsia (M/F)"];
+                            const mkondo = row["Mkondo (A/B/C)"];
+
+                            // Ruka kama jina halipo au ni mfano
+                            if(!jina || jina.includes("Mfano:")) continue;
+
+                            await addDoc(collection(db, "students"), {
+                                jina: jina,
+                                jinsia: jinsia.toUpperCase(),
+                                mkondo: mkondo.toUpperCase(),
+                                kidato: targetClass
+                            });
+                            count++;
+                        }
+
+                        statusDiv.innerText = `Mafanikio! Wanafunzi ${count} wameongezwa kwenye mfumo wa ${targetClass}.`;
+                        fileInput.value = ""; // Reset
+                    } catch(error) {
+                        statusDiv.className = 'alert alert-error';
+                        statusDiv.innerText = "Kosa wakati wa ku-import: " + error.message;
+                    }
+                }
+            });
+        };
+
+        // Kazi ya 3: Export Matokeo
+        window.exportResults = async function() {
+            const cls = document.getElementById('exportClass').value;
+            const exam = document.getElementById('exportExam').value;
+
+            try {
+                // 1. Pata Wanafunzi
+                const q = query(collection(db, "students"), where("kidato", "==", cls));
+                const snap = await getDocs(q);
+                let students = [];
+                snap.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
+                students.sort((a, b) => a.jina.localeCompare(b.jina));
+
+                // 2. Pata Alama za Mtihani huo
+                const qScores = query(collection(db, "scores"), where("kidato", "==", cls), where("mtihani", "==", exam));
+                const scoresSnap = await getDocs(qScores);
+                let scoresMap = {};
+                scoresSnap.forEach(doc => {
+                    const data = doc.data();
+                    if(!scoresMap[data.studentId]) scoresMap[data.studentId] = {};
+                    scoresMap[data.studentId][data.somo] = data.alama;
+                });
+
+                // 3. Tengeneza Vichwa vya Habari vya CSV
+                let headers = ["S/N", "Jina", "Jinsia", "Mkondo", ...globalSubjects];
+                let csvData = [headers];
+
+                // 4. Jaza Mistari
+                students.forEach((s, index) => {
+                    let row = [
+                        (index + 1).toString().padStart(2, '0'),
+                        s.jina.toUpperCase(),
+                        s.jinsia,
+                        s.mkondo
+                    ];
+
+                    // Weka alama za kila somo
+                    globalSubjects.forEach(sub => {
+                        let score = scoresMap[s.id] && scoresMap[s.id][sub] ? scoresMap[s.id][sub] : "";
+                        row.push(score);
+                    });
+
+                    csvData.push(row);
+                });
+
+                const csv = Papa.unparse(csvData);
+                downloadCSV(csv, `Matokeo_${cls}_${exam}.csv`);
+
+            } catch(e) { alert("Kosa: " + e.message); }
+        };
+
+        // Kazi ndogo ya kupakua faili
+        function downloadCSV(csvContent, fileName) {
+            // Ongeza BOM ili Excel isome herufi za Kiswahili vizuri
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
