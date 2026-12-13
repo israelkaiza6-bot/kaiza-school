@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICAL - Kaiza School</title>
+    <style>
+        body { font-family: 'Times New Roman', Times, serif; background: #eef2f5; padding: 20px; margin: 0; font-size: 12px; }
+        .controls { background: white; padding: 15px; border-radius: 10px; display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .controls select, .controls button { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; }
+        .controls button { background: #001f5c; color: white; font-weight: bold; cursor: pointer; border: none; }
+        
+        .print-area { background: white; padding: 20px; border: 1px solid #000; max-width: 800px; margin: auto; }
+        .header-text { text-align: center; margin-bottom: 15px; }
+        .header-text h2, .header-text h3 { margin: 2px 0; text-transform: uppercase; }
+        
+        table { width: 100%; border-collapse: collapse; border: 1px solid #000; }
+        th, td { border: 1px solid #000; padding: 5px; text-align: center; font-size: 12px; }
+        th { background-color: #001f5c; color: white; }
+        .name-col { text-align: left; padding-left: 10px; }
+        
+        .footer-sigs { display: flex; justify-content: space-between; margin-top: 20px; font-weight: bold; }
+        
+        @media print {
+            body { padding: 0; background: white; }
+            .controls { display: none; }
+            .print-area { border: none; padding: 0; }
+            th { background-color: #001f5c !important; color: white !important; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <select id="selectClass" onchange="generateICAL()">
+            <option value="FormOne">Form One</option><option value="FormTwo">Form Two</option><option value="FormThree">Form Three</option><option value="FormFour">Form Four</option>
+        </select>
+        <select id="selectStream" onchange="generateICAL()">
+            <option value="All">Stream Zote</option><option value="A">Stream A</option><option value="B">Stream B</option><option value="C">Stream C</option>
+        </select>
+        <button onclick="window.print()">🖨️ Print / PDF</button>
+    </div>
+
+    <div class="print-area">
+        <div class="header-text">
+            <h2>PRIME MINISTER'S OFFICE</h2>
+            <h3>REGIONAL ADMINISTRATION AND LOCAL GOVERNMENT</h3>
+            <h3 id="schoolNameDisplay">KIDAHWE SECONDARY SCHOOL</h3>
+            <h2><span style="background:#ffcc00; padding:2px 10px; border-radius:10px;" id="classDisplay">Form One</span></h2>
+            <h3>INDIVIDUAL CANDIDATE ASSESSMENT LIST (ICAL)</h3>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>S/N</th><th>NAME OF STUDENT</th><th>SEX</th><th>STREAM</th><th>SIGNATURE</th><th>SCORE</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <div class="footer-sigs">
+            <div>Examiner's Name: _______________________</div>
+            <div>Head of School: _______________________</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function generateICAL() {
+            const selectedClass = document.getElementById('selectClass').value;
+            const selectedStream = document.getElementById('selectStream').value;
+            const bodyRow = document.getElementById('tableBody');
+            
+            document.getElementById('classDisplay').innerText = selectedClass.replace("Form", "Form ");
+            
+            try {
+                const infoDoc = await getDoc(doc(db, "settings", "general"));
+                if(infoDoc.exists()) document.getElementById('schoolNameDisplay').innerText = infoDoc.data().schoolName || "SCHOOL NAME";
+
+                let q = query(collection(db, "students"), where("kidato", "==", selectedClass));
+                if(selectedStream !== "All") q = query(collection(db, "students"), where("kidato", "==", selectedClass), where("mkondo", "==", selectedStream));
+                
+                const snap = await getDocs(q);
+                let students = [];
+                snap.forEach(doc => students.push(doc.data()));
+                students.sort((a, b) => a.jina.localeCompare(b.jina));
+
+                bodyRow.innerHTML = "";
+                students.forEach((student, i) => {
+                    bodyRow.innerHTML += `
+                        <tr>
+                            <td>${i+1}</td>
+                            <td class="name-col">${student.jina.toUpperCase()}</td>
+                            <td>${student.jinsia}</td>
+                            <td>${student.mkondo}</td>
+                            <td></td> <!-- Signature -->
+                            <td></td> <!-- Score -->
+                        </tr>
+                    `;
+                });
+            } catch (error) { console.error(error); }
+        }
+        generateICAL();
+    </script>
+</body>
+</html>
