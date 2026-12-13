@@ -7,17 +7,21 @@
     <style>
         body { font-family: 'Times New Roman', Times, serif; background: #eef2f5; padding: 20px; margin: 0; font-size: 12px; }
         
+        /* Header & Controls */
         .controls { background: white; padding: 15px; border-radius: 10px; display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-wrap: wrap; }
         .controls select, .controls button { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; }
         .controls button { background: #001f5c; color: white; font-weight: bold; cursor: pointer; border: none; }
         .controls .btn-print { background: #28a745; }
         
+        /* Sehemu ya Kuprintiwa */
         .print-area { background: white; padding: 20px; max-width: 1200px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         
+        /* Header Text */
         .header-text { text-align: center; margin-bottom: 15px; border: 2px dashed #333; padding: 10px; }
         .header-text h2, .header-text h3 { margin: 2px 0; text-transform: uppercase; }
         .header-text h4 { margin: 5px 0; color: #001f5c; }
 
+        /* Meza ya Wanafunzi */
         .table-responsive { overflow-x: auto; width: 100%; margin-bottom: 20px; display: block; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #000; padding: 6px 8px; text-align: center; font-size: 12px; }
@@ -25,6 +29,7 @@
         .td-name { text-align: left; font-weight: bold; }
         .td-details { text-align: left; font-size: 11px; line-height: 1.3; }
         
+        /* Rangi za Division */
         .div-I { background-color: #d4edda; color: #155724; font-weight: bold; }
         .div-II { background-color: #d1ecf1; color: #0c5460; font-weight: bold; }
         .div-III { background-color: #fff3cd; color: #856404; font-weight: bold; }
@@ -32,6 +37,7 @@
         .div-0 { background-color: #f8d7da; color: #721c24; font-weight: bold; }
         .div-ABS { background-color: #e2e3e5; color: #383d41; font-weight: bold; }
 
+        /* Summary Page */
         .summary-page { margin-top: 30px; border-top: 3px dashed #000; padding-top: 20px; }
         .section-title { background: #e0e0e0; padding: 5px 10px; font-weight: bold; text-transform: uppercase; margin: 15px 0 10px 0; border-left: 5px solid #001f5c; font-size: 14px;}
         
@@ -46,6 +52,7 @@
         .info-summary td { text-align: left; padding: 10px; font-size: 13px;}
         .info-summary .val { font-weight: bold; text-align: right; background: #ffffcc; }
 
+        /* Print Settings - Landscape */
         @media print {
             @page { size: A4 landscape; margin: 0.5cm; }
             body { padding: 0; background: white; }
@@ -74,13 +81,13 @@
             <option value="Midterm">Midterm</option>
             <option value="Exam">Exam</option>
         </select>
-        <button id="btnGenerate">📊 Tengeneza Matokeo</button>
+        <button onclick="generateNectaResults()" style="background-color: #001f5c; color: white; padding: 10px 15px; border-radius: 6px; font-weight: bold; border: none; cursor: pointer;">📊 Tengeneza Matokeo</button>
         <button class="btn-print" onclick="window.print()">🖨️ Print / PDF</button>
         <a href="dashboard.html" style="padding:10px; background:#666; color:white; text-decoration:none; border-radius:6px; font-weight:bold;">← Rudi</a>
     </div>
 
     <div class="print-area" id="reportArea">
-        <p style="text-align:center; font-size:16px;">Tafadhali chagua kidato na mtihani, kisha bonyeza "Tengeneza Matokeo".</p>
+        <p style="text-align:center; font-size:16px; font-weight:bold; color:#001f5c;">Chagua Kidato na Mtihani, kisha bonyeza "Tengeneza Matokeo".</p>
     </div>
 
     <script type="module">
@@ -91,6 +98,7 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
+        // Hizi ndio function za NECTA
         function getGradeAndPoint(score) {
             if (score >= 75) return { grade: 'A', point: 1 };
             if (score >= 65) return { grade: 'B', point: 2 };
@@ -117,40 +125,41 @@
             return mapping[sub] || sub.substring(0, 4); 
         }
 
-        // Hapa tunaunganisha kitufe na function
-        document.getElementById('btnGenerate').addEventListener('click', async function() {
-            
-            // Hizi ndio tunasoma moja kwa moja kutoka kwenye dropdown
+        // Tunaiweka hii kwenye window object ili ibonyezwe kirahisi
+        window.generateNectaResults = async function() {
             const selectedClass = document.getElementById('selectClass').value;
             const selectedTest = document.getElementById('selectTest').value;
             const area = document.getElementById('reportArea');
             
-            // Onyesha kwamba inafanya kazi
-            area.innerHTML = `<p style='text-align:center; font-size:16px; color:#001f5c; font-weight:bold;'>Inatafuta data ya ${selectedClass}... Tafadhali subiri.</p>`;
+            area.innerHTML = `<p style='text-align:center; font-size:16px; color:#001f5c; font-weight:bold;'>Inahesabu matokeo ya ${selectedClass}... Tafadhali subiri.</p>`;
 
             try {
+                // 1. Chukua Taarifa za Shule
                 const infoDoc = await getDoc(doc(db, "settings", "general"));
                 let schoolName = "SCHOOL NAME", district = "DISTRICT";
                 if(infoDoc.exists()) { schoolName = infoDoc.data().schoolName; district = infoDoc.data().district; }
 
+                // 2. Pata Masomo
                 const listsDoc = await getDoc(doc(db, "settings", "lists"));
                 let subjects = listsDoc.exists() ? listsDoc.data().subjects : [];
                 
                 if(subjects.length === 0) { 
-                    area.innerHTML = "<p style='color:red; text-align:center;'>Hakuna masomo kwenye Mipangilio (Tools).</p>"; 
+                    area.innerHTML = "<p style='color:red; text-align:center; font-weight:bold;'>Hakuna masomo kwenye Mipangilio (Tools).</p>"; 
                     return; 
                 }
 
+                // 3. Pata Wanafunzi
                 const qStudents = query(collection(db, "students"), where("kidato", "==", selectedClass));
                 const studentsSnap = await getDocs(qStudents);
                 let students = [];
                 studentsSnap.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
                 
                 if(students.length === 0) { 
-                    area.innerHTML = `<p style='color:red; text-align:center;'>Hakuna wanafunzi waliyosajiliwa kwenye mfumo kwa ajili ya ${selectedClass}.</p>`; 
+                    area.innerHTML = `<p style='color:red; text-align:center; font-weight:bold;'>Hakuna wanafunzi waliyosajiliwa kwenye mfumo kwa ajili ya ${selectedClass}.</p>`; 
                     return; 
                 }
 
+                // 4. Pata Alama
                 const qScores = query(collection(db, "scores"), where("kidato", "==", selectedClass), where("mtihani", "==", selectedTest));
                 const scoresSnap = await getDocs(qScores);
                 
@@ -174,6 +183,7 @@
 
                 let detailedResults = [];
 
+                // 5. Hesabu za Kila Mwanafunzi
                 students.forEach(student => {
                     let studentScores = scoresMap[student.id] || {};
                     let gradesArray = [];
@@ -230,6 +240,7 @@
                     });
                 });
 
+                // Panga matokeo
                 detailedResults.sort((a, b) => {
                     if (a.points === "-" && b.points !== "-") return 1;
                     if (a.points !== "-" && b.points === "-") return -1;
@@ -239,6 +250,7 @@
 
                 detailedResults.forEach((res, index) => res.position = index + 1);
 
+                // 6. Tengeneza HTML ya Jedwali la Wanafunzi
                 let html = `
                     <div class="header-text">
                         <h3>PRIME MINISTER'S OFFICE</h3>
@@ -277,6 +289,7 @@
                     `;
                 });
 
+                // 7. Tengeneza HTML ya Summary (Chini)
                 html += `
                             </tbody>
                         </table>
@@ -342,17 +355,4 @@
                         <div class="section-title" style="margin-top:30px;">EXAMINATION CENTRE SUBJECT PERFORMANCE</div>
                         <table>
                             <thead>
-                                <tr>
-                                    <th>CODE</th><th>SUBJECT NAME</th><th>REG</th><th>SAT</th><th>ABSENT</th><th>PASS</th><th>GPA</th><th>COMPETENCY LEVEL</th><th>SUBJECT POSITION</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
-
-                let subjectArray = [];
-                for(let sub in subjectStats) {
-                    let s = subjectStats[sub];
-                    s.name = sub;
-                    s.absent = s.reg - s.sat;
-                    s.gpa = s.sat > 0 ? (s.totalPoints / s.sat).toFixed(2) : 0;
-                    s.competency = s.gpa <= 2.0 ? "A
+            
