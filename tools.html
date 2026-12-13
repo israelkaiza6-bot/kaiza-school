@@ -13,7 +13,7 @@
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .form-group { display: flex; flex-direction: column; }
         .form-group label { font-size: 12px; font-weight: bold; color: #555; margin-bottom: 5px; }
-        .form-group input, .form-group textarea { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-family: inherit; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-family: inherit; }
         .full-width { grid-column: span 2; }
         .btn-save { background: #001f5c; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; width: 100%; }
         .btn-save:hover { background: #003399; }
@@ -23,109 +23,80 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <a href="dashboard.html">←</a>
-        <div><h2>Mipangilio ya Mfumo</h2></div>
-    </div>
+    <div class="header"><a href="dashboard.html">←</a><div><h2>Mipangilio ya Mfumo</h2></div></div>
     <div id="accessDenied" style="display:none; text-align:center; color:red; font-weight:bold; margin-top:50px;">Ni Admin pekee anayeruhusiwa kuingia hapa.</div>
 
     <div id="toolsContent" style="display:none;">
         <div class="alert" id="successAlert">Mabadiliko yamehifadhiwa!</div>
 
-        <!-- TAARIFA ZA SHULE -->
+        <!-- 1. TAARIFA ZA SHULE -->
         <div class="card">
-            <h3>1. Taarifa za Shule (Kwa Report Card)</h3>
+            <h3>1. Taarifa za Shule</h3>
             <div class="form-grid">
-                <div class="form-group full-width">
-                    <label>Jina la Shule:</label>
-                    <input type="text" id="schoolNameInput" placeholder="Mfano: KIDAHWE SECONDARY SCHOOL">
-                </div>
-                <div class="form-group">
-                    <label>Namba ya Usajili (Reg No / S/N):</label>
-                    <input type="text" id="regNoInput" placeholder="Mfano: S.4711">
-                </div>
-                <div class="form-group">
-                    <label>Wilaya / Halmashauri:</label>
-                    <input type="text" id="districtInput" placeholder="Mfano: KIGOMA DISTRICT COUNCIL">
-                </div>
-                <div class="form-group">
-                    <label>Jina la Mkuu wa Shule:</label>
-                    <input type="text" id="headOfSchoolInput" placeholder="Mfano: Richard Mbwambo">
-                </div>
-                <div class="form-group">
-                    <label>Jina la Mtaaluma:</label>
-                    <input type="text" id="academicMasterInput" placeholder="Mfano: Anthony Andrew">
-                </div>
-                <div class="form-group">
-                    <label>Namba ya Simu:</label>
-                    <input type="text" id="phoneInput" placeholder="Mfano: 0715975553">
-                </div>
-                <div class="form-group">
-                    <label>Barua Pepe (Email):</label>
-                    <input type="text" id="emailInput" placeholder="Mfano: shule@gmail.com">
-                </div>
-                <div class="form-group">
-                    <label>S.L.P (P.O.BOX):</label>
-                    <input type="text" id="poboxInput" placeholder="Mfano: 84">
-                </div>
-                <div class="form-group">
-                    <label>Mwaka wa Masomo:</label>
-                    <input type="text" id="yearInput" placeholder="Mfano: 2026">
-                </div>
-                <div class="form-group">
-                    <label>Muhula (Term):</label>
-                    <input type="text" id="termInput" placeholder="Mfano: TERM TWO">
-                </div>
+                <div class="form-group full-width"><label>Jina la Shule:</label><input type="text" id="schoolNameInput" placeholder="Mfano: KIDAHWE SECONDARY SCHOOL"></div>
+                <div class="form-group"><label>Namba ya Usajili (Reg No):</label><input type="text" id="regNoInput" placeholder="Mfano: S.4711"></div>
+                <div class="form-group"><label>Wilaya / Halmashauri:</label><input type="text" id="districtInput" placeholder="Mfano: KIGOMA DISTRICT COUNCIL"></div>
+                <div class="form-group"><label>Jina la Mkuu wa Shule:</label><input type="text" id="headOfSchoolInput"></div>
+                <div class="form-group"><label>Jina la Mtaaluma:</label><input type="text" id="academicMasterInput"></div>
+                <div class="form-group"><label>Namba ya Simu:</label><input type="text" id="phoneInput"></div>
+                <div class="form-group"><label>Barua Pepe (Email):</label><input type="text" id="emailInput"></div>
+                <div class="form-group"><label>S.L.P (P.O.BOX):</label><input type="text" id="poboxInput"></div>
+                <div class="form-group"><label>Mwaka wa Masomo:</label><input type="text" id="yearInput"></div>
+                <div class="form-group"><label>Muhula (Term):</label><input type="text" id="termInput"></div>
             </div>
             <button class="btn-save" onclick="saveSchoolInfo()">HIFADHI TAARIFA</button>
         </div>
 
-        <!-- WALIMU WA DARASA NA MAAGIZO -->
-        <div class="card">
-            <h3>2. Walimu wa Darasa, Tabia na Maagizo</h3>
+        <!-- 2. IDADI YA WANAFUNZI KWA SOMO (TARGETS) -->
+        <div class="card" style="border: 2px solid #ffcc00;">
+            <h3>2. Idadi ya Wanafunzi kwa Kila Somo (Targets)</h3>
+            <p style="font-size:12px; color:#666; margin-top:0;">Weka idadi kamili ya wanafunzi wanaotakiwa kujazwa alama kwa kila somo.</p>
             <div class="form-grid">
                 <div class="form-group">
-                    <label>Mwalimu wa Darasa (Form One):</label>
-                    <input type="text" id="ctFormOne" placeholder="Jina la Mwalimu">
+                    <label>Chagua Kidato:</label>
+                    <select id="targetClass"><option value="FormOne">Form One</option><option value="FormTwo">Form Two</option><option value="FormThree">Form Three</option><option value="FormFour">Form Four</option></select>
                 </div>
                 <div class="form-group">
-                    <label>Mwalimu wa Darasa (Form Two):</label>
-                    <input type="text" id="ctFormTwo" placeholder="Jina la Mwalimu">
-                </div>
-                <div class="form-group">
-                    <label>Mwalimu wa Darasa (Form Three):</label>
-                    <input type="text" id="ctFormThree" placeholder="Jina la Mwalimu">
-                </div>
-                <div class="form-group">
-                    <label>Mwalimu wa Darasa (Form Four):</label>
-                    <input type="text" id="ctFormFour" placeholder="Jina la Mwalimu">
+                    <label>Chagua Somo:</label>
+                    <select id="targetSubject"></select>
                 </div>
                 <div class="form-group full-width">
-                    <label>Maagizo ya Shule (Inaonekana kwenye Report):</label>
-                    <textarea id="instructionsInput" rows="3" placeholder="Mfano: Afike na vifaa vya usafi, michango ya chakula..."></textarea>
-                </div>
-                <div class="form-group full-width">
-                    <label>Maelezo ya Tabia (Student's Behaviours):</label>
-                    <textarea id="behaviorInput" rows="3" placeholder="Mfano: 901: Bidii ya Kazi= B, 902: Mahudhurio= A..."></textarea>
+                    <label>Idadi Inayotarajiwa (Mfano: 124):</label>
+                    <input type="number" id="targetCount" placeholder="Weka namba hapa">
                 </div>
             </div>
-            <button class="btn-save" onclick="saveExtraInfo()">HIFADHI TAARIFA ZA ZIADA</button>
+            <button class="btn-save" onclick="saveTarget()">WEKA IDADI</button>
+            <div id="targetsList" style="margin-top:15px; font-size:12px;"></div>
         </div>
 
-        <!-- MADARASA NA MASOMO -->
+        <!-- 3. WALIMU WA DARASA NA MAAGIZO -->
         <div class="card">
-            <h3>3. Madarasa (Kidato)</h3>
+            <h3>3. Walimu wa Darasa & Maagizo</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>Mwalimu wa Darasa (Form One):</label><input type="text" id="ctFormOne"></div>
+                <div class="form-group"><label>Mwalimu wa Darasa (Form Two):</label><input type="text" id="ctFormTwo"></div>
+                <div class="form-group"><label>Mwalimu wa Darasa (Form Three):</label><input type="text" id="ctFormThree"></div>
+                <div class="form-group"><label>Mwalimu wa Darasa (Form Four):</label><input type="text" id="ctFormFour"></div>
+                <div class="form-group full-width"><label>Maagizo ya Shule (Report Card):</label><textarea id="instructionsInput" rows="2"></textarea></div>
+                <div class="form-group full-width"><label>Maelezo ya Tabia:</label><textarea id="behaviorInput" rows="2"></textarea></div>
+            </div>
+            <button class="btn-save" onclick="saveExtraInfo()">HIFADHI TAARIFA</button>
+        </div>
+
+        <!-- 4. MADARASA NA MASOMO -->
+        <div class="card">
+            <h3>4. Madarasa (Kidato)</h3>
             <div style="display:flex; gap:10px; margin-bottom:15px;">
-                <input type="text" id="newClass" placeholder="Andika Kidato (Mfano: FormFive)" style="flex:1; padding:10px; border:1px solid #ccc; border-radius:6px;">
+                <input type="text" id="newClass" placeholder="Andika Kidato" style="flex:1; padding:10px; border:1px solid #ccc; border-radius:6px;">
                 <button onclick="addClass()" style="padding:10px 15px; background:#001f5c; color:white; border:none; border-radius:6px; font-weight:bold;">+</button>
             </div>
             <div id="classesList"></div>
         </div>
 
         <div class="card">
-            <h3>4. Masomo</h3>
+            <h3>5. Masomo</h3>
             <div style="display:flex; gap:10px; margin-bottom:15px;">
-                <input type="text" id="newSubject" placeholder="Andika Somo (Mfano: Computer Science)" style="flex:1; padding:10px; border:1px solid #ccc; border-radius:6px;">
+                <input type="text" id="newSubject" placeholder="Andika Somo" style="flex:1; padding:10px; border:1px solid #ccc; border-radius:6px;">
                 <button onclick="addSubject()" style="padding:10px 15px; background:#001f5c; color:white; border:none; border-radius:6px; font-weight:bold;">+</button>
             </div>
             <div id="subjectsList"></div>
@@ -139,11 +110,9 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        let currentClasses = [];
-        let currentSubjects = [];
-        const role = localStorage.getItem('roleYaMtumiaji');
+        let currentClasses = []; let currentSubjects = []; let currentTargets = {};
         
-        if(role !== 'Admin') {
+        if(localStorage.getItem('roleYaMtumiaji') !== 'Admin') {
             document.getElementById('accessDenied').style.display = 'block';
         } else {
             document.getElementById('toolsContent').style.display = 'block';
@@ -156,7 +125,7 @@
                 if(schoolDoc.exists()) {
                     const data = schoolDoc.data();
                     document.getElementById('schoolNameInput').value = data.schoolName || "";
-                    document.getElementById('regNoInput').value = data.schoolRegNo || "S.4711";
+                    document.getElementById('regNoInput').value = data.schoolRegNo || "";
                     document.getElementById('districtInput').value = data.district || "";
                     document.getElementById('headOfSchoolInput').value = data.headOfSchool || "";
                     document.getElementById('academicMasterInput').value = data.academicMaster || "";
@@ -165,84 +134,95 @@
                     document.getElementById('poboxInput').value = data.pobox || "";
                     document.getElementById('yearInput').value = data.currentYear || "";
                     document.getElementById('termInput').value = data.currentTerm || "";
-                    
-                    // Extra fields
                     document.getElementById('ctFormOne').value = data.ctFormOne || "";
                     document.getElementById('ctFormTwo').value = data.ctFormTwo || "";
                     document.getElementById('ctFormThree').value = data.ctFormThree || "";
                     document.getElementById('ctFormFour').value = data.ctFormFour || "";
-                    document.getElementById('instructionsInput').value = data.instructions || "i. Afike na vifaa vya usafi hasa fagio\nii. Michango ya chakula kama ilivyokubaliwa\niii. Vifaa vyote muhimu vya kujifunzia";
-                    document.getElementById('behaviorInput').value = data.behaviorText || "901: Bidii ya Kazi= B   902: Mahudhurio Darasani= A   903: Kutunza mali za shule= B   904: Utii kazini/darasani= B\n905: Uelewano na ushirikiano= A   906: Heshima kwa wote= A   907: Kumudu uongozi= C   908: Adabu= B   909: Kujua usafi binafsi= B\n910: Kukubali ushauri= B   911: Kuthamini kazi= B   912: Kujituma= B   913: Kushiriki michezo= A";
+                    document.getElementById('instructionsInput').value = data.instructions || "";
+                    document.getElementById('behaviorInput').value = data.behaviorText || "";
                 }
 
                 const listsDoc = await getDoc(doc(db, "settings", "lists"));
                 if(listsDoc.exists()) {
-                    const data = listsDoc.data();
-                    currentClasses = data.classes || ["FormOne", "FormTwo", "FormThree", "FormFour"];
-                    currentSubjects = data.subjects || ["Business Studies", "Geography", "Kiswahili", "Mathematics", "English", "Civics/HTM", "History", "Physics", "Chemistry", "Biology", "EDK"];
+                    currentClasses = listsDoc.data().classes || ["FormOne", "FormTwo", "FormThree", "FormFour"];
+                    currentSubjects = listsDoc.data().subjects || [];
                 } else {
                     currentClasses = ["FormOne", "FormTwo", "FormThree", "FormFour"];
                     currentSubjects = ["Business Studies", "Geography", "Kiswahili", "Mathematics", "English", "Civics/HTM", "History", "Physics", "Chemistry", "Biology", "EDK"];
                     await saveListsToDb();
                 }
+
+                // Pakia Targets
+                const targetsDoc = await getDoc(doc(db, "settings", "targets"));
+                if(targetsDoc.exists()) {
+                    currentTargets = targetsDoc.data();
+                }
+
+                // Jaza Dropdown ya Masomo kwenye Targets
+                const targetSubSelect = document.getElementById('targetSubject');
+                targetSubSelect.innerHTML = "";
+                currentSubjects.forEach(s => { targetSubSelect.innerHTML += `<option value="${s}">${s}</option>`; });
+
                 renderUI();
+                renderTargetsList();
             } catch (error) { console.error(error); }
         }
 
+        window.saveTarget = async function() {
+            const cls = document.getElementById('targetClass').value;
+            const sub = document.getElementById('targetSubject').value;
+            const count = parseInt(document.getElementById('targetCount').value);
+
+            if(!count || count < 1) { alert("Weka idadi sahihi"); return; }
+
+            if(!currentTargets[cls]) currentTargets[cls] = {};
+            currentTargets[cls][sub] = count;
+
+            await setDoc(doc(db, "settings", "targets"), currentTargets);
+            document.getElementById('targetCount').value = "";
+            showAlert();
+            renderTargetsList();
+        }
+
+        function renderTargetsList() {
+            const listDiv = document.getElementById('targetsList');
+            listDiv.innerHTML = "<b>Idadi Zilizowekwa:</b><br>";
+            let hasData = false;
+            for(const cls in currentTargets) {
+                for(const sub in currentTargets[cls]) {
+                    listDiv.innerHTML += `<div style="padding:4px 0; border-bottom:1px solid #eee;">${cls} - ${sub}: <b>${currentTargets[cls][sub]}</b> <button onclick="deleteTarget('${cls}', '${sub}')" style="color:red; border:none; background:none; cursor:pointer;">✖</button></div>`;
+                    hasData = true;
+                }
+            }
+            if(!hasData) listDiv.innerHTML += "Hakuna idadi iliyowekwa bado.";
+        }
+
+        window.deleteTarget = async function(cls, sub) {
+            if(confirm("Futa idadi hii?")) {
+                delete currentTargets[cls][sub];
+                await setDoc(doc(db, "settings", "targets"), currentTargets);
+                renderTargetsList();
+            }
+        }
+
+        // (Mengine yote ni yale yale ya awali)
         window.saveSchoolInfo = async function() {
-            const info = {
-                schoolName: document.getElementById('schoolNameInput').value,
-                schoolRegNo: document.getElementById('regNoInput').value,
-                district: document.getElementById('districtInput').value,
-                headOfSchool: document.getElementById('headOfSchoolInput').value,
-                academicMaster: document.getElementById('academicMasterInput').value,
-                phone: document.getElementById('phoneInput').value,
-                email: document.getElementById('emailInput').value,
-                pobox: document.getElementById('poboxInput').value,
-                currentYear: document.getElementById('yearInput').value,
-                currentTerm: document.getElementById('termInput').value
-            };
-            await setDoc(doc(db, "settings", "general"), info, { merge: true });
-            showAlert();
+            const info = { schoolName: document.getElementById('schoolNameInput').value, schoolRegNo: document.getElementById('regNoInput').value, district: document.getElementById('districtInput').value, headOfSchool: document.getElementById('headOfSchoolInput').value, academicMaster: document.getElementById('academicMasterInput').value, phone: document.getElementById('phoneInput').value, email: document.getElementById('emailInput').value, pobox: document.getElementById('poboxInput').value, currentYear: document.getElementById('yearInput').value, currentTerm: document.getElementById('termInput').value };
+            await setDoc(doc(db, "settings", "general"), info, { merge: true }); showAlert();
         }
-
         window.saveExtraInfo = async function() {
-            const extra = {
-                ctFormOne: document.getElementById('ctFormOne').value,
-                ctFormTwo: document.getElementById('ctFormTwo').value,
-                ctFormThree: document.getElementById('ctFormThree').value,
-                ctFormFour: document.getElementById('ctFormFour').value,
-                instructions: document.getElementById('instructionsInput').value,
-                behaviorText: document.getElementById('behaviorInput').value
-            };
-            await setDoc(doc(db, "settings", "general"), extra, { merge: true });
-            showAlert();
+            const extra = { ctFormOne: document.getElementById('ctFormOne').value, ctFormTwo: document.getElementById('ctFormTwo').value, ctFormThree: document.getElementById('ctFormThree').value, ctFormFour: document.getElementById('ctFormFour').value, instructions: document.getElementById('instructionsInput').value, behaviorText: document.getElementById('behaviorInput').value };
+            await setDoc(doc(db, "settings", "general"), extra, { merge: true }); showAlert();
         }
-
-        async function saveListsToDb() {
-            await setDoc(doc(db, "settings", "lists"), { classes: currentClasses, subjects: currentSubjects });
-            showAlert();
-        }
-
+        async function saveListsToDb() { await setDoc(doc(db, "settings", "lists"), { classes: currentClasses, subjects: currentSubjects }); showAlert(); }
         function renderUI() {
             document.getElementById('classesList').innerHTML = currentClasses.map((c, i) => `<div class="list-item"><span>${c}</span><button class="btn-delete" onclick="deleteClass(${i})">Futa</button></div>`).join('');
             document.getElementById('subjectsList').innerHTML = currentSubjects.map((s, i) => `<div class="list-item"><span>${s}</span><button class="btn-delete" onclick="deleteSubject(${i})">Futa</button></div>`).join('');
         }
-
-        function showAlert() {
-            document.getElementById('successAlert').style.display = 'block';
-            setTimeout(() => { document.getElementById('successAlert').style.display = 'none'; }, 2000);
-        }
-
-        window.addClass = async function() {
-            const val = document.getElementById('newClass').value.trim();
-            if(val && !currentClasses.includes(val)) { currentClasses.push(val); document.getElementById('newClass').value = ""; await saveListsToDb(); renderUI(); }
-        }
+        function showAlert() { document.getElementById('successAlert').style.display = 'block'; setTimeout(() => { document.getElementById('successAlert').style.display = 'none'; }, 2000); }
+        window.addClass = async function() { const val = document.getElementById('newClass').value.trim(); if(val && !currentClasses.includes(val)) { currentClasses.push(val); document.getElementById('newClass').value = ""; await saveListsToDb(); renderUI(); } }
         window.deleteClass = async function(index) { if(confirm("Una uhakika?")) { currentClasses.splice(index, 1); await saveListsToDb(); renderUI(); } }
-        window.addSubject = async function() {
-            const val = document.getElementById('newSubject').value.trim();
-            if(val && !currentSubjects.includes(val)) { currentSubjects.push(val); document.getElementById('newSubject').value = ""; await saveListsToDb(); renderUI(); }
-        }
+        window.addSubject = async function() { const val = document.getElementById('newSubject').value.trim(); if(val && !currentSubjects.includes(val)) { currentSubjects.push(val); document.getElementById('newSubject').value = ""; await saveListsToDb(); renderUI(); } }
         window.deleteSubject = async function(index) { if(confirm("Una uhakika?")) { currentSubjects.splice(index, 1); await saveListsToDb(); renderUI(); } }
     </script>
 </body>
