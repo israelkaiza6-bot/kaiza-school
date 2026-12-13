@@ -7,21 +7,17 @@
     <style>
         body { font-family: 'Times New Roman', Times, serif; background: #eef2f5; padding: 20px; margin: 0; font-size: 12px; }
         
-        /* Header & Controls */
         .controls { background: white; padding: 15px; border-radius: 10px; display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-wrap: wrap; }
         .controls select, .controls button { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; }
         .controls button { background: #001f5c; color: white; font-weight: bold; cursor: pointer; border: none; }
         .controls .btn-print { background: #28a745; }
         
-        /* Sehemu ya Kuprintiwa */
         .print-area { background: white; padding: 20px; max-width: 1200px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         
-        /* Header Text */
         .header-text { text-align: center; margin-bottom: 15px; border: 2px dashed #333; padding: 10px; }
         .header-text h2, .header-text h3 { margin: 2px 0; text-transform: uppercase; }
         .header-text h4 { margin: 5px 0; color: #001f5c; }
 
-        /* Meza ya Wanafunzi */
         .table-responsive { overflow-x: auto; width: 100%; margin-bottom: 20px; display: block; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #000; padding: 6px 8px; text-align: center; font-size: 12px; }
@@ -29,7 +25,6 @@
         .td-name { text-align: left; font-weight: bold; }
         .td-details { text-align: left; font-size: 11px; line-height: 1.3; }
         
-        /* Rangi za Division */
         .div-I { background-color: #d4edda; color: #155724; font-weight: bold; }
         .div-II { background-color: #d1ecf1; color: #0c5460; font-weight: bold; }
         .div-III { background-color: #fff3cd; color: #856404; font-weight: bold; }
@@ -37,7 +32,6 @@
         .div-0 { background-color: #f8d7da; color: #721c24; font-weight: bold; }
         .div-ABS { background-color: #e2e3e5; color: #383d41; font-weight: bold; }
 
-        /* Summary Page */
         .summary-page { margin-top: 30px; border-top: 3px dashed #000; padding-top: 20px; }
         .section-title { background: #e0e0e0; padding: 5px 10px; font-weight: bold; text-transform: uppercase; margin: 15px 0 10px 0; border-left: 5px solid #001f5c; font-size: 14px;}
         
@@ -52,7 +46,6 @@
         .info-summary td { text-align: left; padding: 10px; font-size: 13px;}
         .info-summary .val { font-weight: bold; text-align: right; background: #ffffcc; }
 
-        /* Print Settings - LANDSCAPE (ULALO) */
         @media print {
             @page { size: A4 landscape; margin: 0.5cm; }
             body { padding: 0; background: white; }
@@ -70,12 +63,17 @@
 
     <div class="controls">
         <select id="selectClass">
-            <option value="FormOne">Form One</option><option value="FormTwo">Form Two</option><option value="FormThree">Form Three</option><option value="FormFour">Form Four</option>
+            <option value="FormOne">Form One</option>
+            <option value="FormTwo">Form Two</option>
+            <option value="FormThree">Form Three</option>
+            <option value="FormFour">Form Four</option>
         </select>
         <select id="selectTest">
-            <option value="Test1">Test 1</option><option value="Test2">Test 2</option><option value="Midterm">Midterm</option><option value="Exam">Exam</option>
+            <option value="Test1">Test 1</option>
+            <option value="Test2">Test 2</option>
+            <option value="Midterm">Midterm</option>
+            <option value="Exam">Exam</option>
         </select>
-        <!-- Tumeondoa onclick hapa na kuweka ID -->
         <button id="btnGenerate">📊 Tengeneza Matokeo</button>
         <button class="btn-print" onclick="window.print()">🖨️ Print / PDF</button>
         <a href="dashboard.html" style="padding:10px; background:#666; color:white; text-decoration:none; border-radius:6px; font-weight:bold;">← Rudi</a>
@@ -93,7 +91,7 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        function getGradeInfo(score) {
+        function getGradeAndPoint(score) {
             if (score >= 75) return { grade: 'A', point: 1 };
             if (score >= 65) return { grade: 'B', point: 2 };
             if (score >= 45) return { grade: 'C', point: 3 };
@@ -101,12 +99,12 @@
             return { grade: 'F', point: 5 };
         }
 
-        function getDivision(points) {
-            if (points >= 7 && points <= 17) return 'I';
-            if (points >= 18 && points <= 21) return 'II';
-            if (points >= 22 && points <= 25) return 'III';
-            if (points >= 26 && points <= 33) return 'IV';
-            return '0';
+        function calculateDivision(aggregate) {
+            if (aggregate >= 7 && aggregate <= 17) return "I";
+            if (aggregate >= 18 && aggregate <= 21) return "II";
+            if (aggregate >= 22 && aggregate <= 25) return "III";
+            if (aggregate >= 26 && aggregate <= 33) return "IV";
+            return "0";
         }
 
         function getSubjectAbbrev(sub) {
@@ -119,14 +117,16 @@
             return mapping[sub] || sub.substring(0, 4); 
         }
 
-        // HAPA NDIPO TUNAUNGANISHA KITUFE NA FUNCTION
+        // Hapa tunaunganisha kitufe na function
         document.getElementById('btnGenerate').addEventListener('click', async function() {
+            
+            // Hizi ndio tunasoma moja kwa moja kutoka kwenye dropdown
             const selectedClass = document.getElementById('selectClass').value;
             const selectedTest = document.getElementById('selectTest').value;
             const area = document.getElementById('reportArea');
             
-            // Onyesha ujumbe kuwa inafanya kazi
-            area.innerHTML = "<p style='text-align:center; font-size:16px; color:#001f5c; font-weight:bold;'>Inahesabu... Tafadhali subiri.</p>";
+            // Onyesha kwamba inafanya kazi
+            area.innerHTML = `<p style='text-align:center; font-size:16px; color:#001f5c; font-weight:bold;'>Inatafuta data ya ${selectedClass}... Tafadhali subiri.</p>`;
 
             try {
                 const infoDoc = await getDoc(doc(db, "settings", "general"));
@@ -147,7 +147,7 @@
                 studentsSnap.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
                 
                 if(students.length === 0) { 
-                    area.innerHTML = `<p style='color:red; text-align:center;'>Hakuna wanafunzi waliyosajiliwa kwenye ${selectedClass}.</p>`; 
+                    area.innerHTML = `<p style='color:red; text-align:center;'>Hakuna wanafunzi waliyosajiliwa kwenye mfumo kwa ajili ya ${selectedClass}.</p>`; 
                     return; 
                 }
 
@@ -186,12 +186,12 @@
 
                         if (score !== undefined && score !== "") {
                             takenCount++;
-                            let g = getGradeInfo(Number(score));
-                            gradesArray.push(g.point);
-                            detailedSubjString.push(`${subAbbr}:${g.grade}`);
+                            let gInfo = getGradeAndPoint(Number(score));
+                            gradesArray.push(gInfo.point);
+                            detailedSubjString.push(`${subAbbr}:${gInfo.grade}`);
 
                             subjectStats[sub].sat++;
-                            subjectStats[sub].totalPoints += g.point;
+                            subjectStats[sub].totalPoints += gInfo.point;
                             if(Number(score) >= 30) subjectStats[sub].pass++;
                         } else {
                             detailedSubjString.push(`${subAbbr}:ABS`);
@@ -212,7 +212,7 @@
                         gradesArray.sort((a,b) => a-b);
                         let best7 = gradesArray.slice(0, 7);
                         aggPoints = best7.reduce((a, b) => a + b, 0);
-                        division = getDivision(aggPoints);
+                        division = calculateDivision(aggPoints);
                         
                         divCounts[division]++;
                         schoolTotalPoints += aggPoints;
@@ -259,7 +259,7 @@
                 `;
 
                 detailedResults.forEach((res, index) => {
-                    let cNo = `S.4711-${(index + 1).toString().padStart(4, '0')}`; 
+                    let cNo = res.regNo || `S.4711-${(index + 1).toString().padStart(4, '0')}`; 
                     let divClass = res.division === 'INC' || res.division === 'ABS' ? 'div-ABS' : `div-${res.division}`;
                     let jina = res.jina ? res.jina.toUpperCase() : "HAKUNA JINA";
                     
@@ -355,4 +355,4 @@
                     s.name = sub;
                     s.absent = s.reg - s.sat;
                     s.gpa = s.sat > 0 ? (s.totalPoints / s.sat).toFixed(2) : 0;
-                    s.competency = s.
+                    s.competency = s.gpa <= 2.0 ? "A
