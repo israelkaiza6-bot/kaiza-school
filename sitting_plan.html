@@ -28,7 +28,7 @@
         /* ========================================================= */
         /* CSS ZA MWONEKANO WA SIMU NA DARASA (SCREEN)               */
         /* ========================================================= */
-        .room-wrapper { background: #e0e0e0; padding: 10px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .room-wrapper { background: #e0e0e0; padding: 10px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
         
         .school-banner { background: var(--blue); color: white; text-align: center; padding: 15px; border-radius: 8px 8px 0 0; border-bottom: 4px solid var(--gold); }
         .school-banner h1 { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
@@ -42,46 +42,50 @@
             background-size: 20px 20px;
             border: 8px solid #5d4037;
             border-top: none;
-            padding: 30px 20px; 
-            min-height: 400px;
+            padding: 30px 20px 20px 20px; 
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
         }
 
-        .blackboard { 
-            background: #1b5e20; color: white; text-align: center; padding: 10px; font-weight: bold; 
-            width: 60%; margin: 0 auto; border: 6px solid #8d6e63; border-radius: 4px; margin-bottom: 15px; 
-            font-size: 18px; letter-spacing: 2px; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-        }
+        /* Mlango na Dirisha */
+        .door { position: absolute; left: 0; top: 120px; width: 30px; height: 90px; background: linear-gradient(to right, #8d6e63, #5d4037); border-radius: 0 5px 5px 0; border: 3px solid #3e2723; border-left: none; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); z-index: 10; }
+        .door::after { content: ""; position: absolute; right: 5px; top: 50%; width: 5px; height: 5px; background: #ffd54f; border-radius: 50%; }
+        .door-label { position: absolute; left: 40px; top: 35px; font-size: 11px; font-weight: bold; color: #4e342e; background: rgba(255,255,255,0.9); padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc; z-index: 11;}
 
-        .teachers-desk { 
-            background: #8d6e63; color: white; border: 2px solid #4e342e; width: 120px; height: 40px; 
-            margin: 0 auto 30px auto; text-align: center; font-size: 11px; font-weight: bold; border-radius: 4px;
-            box-shadow: 0 4px 0 #4e342e; display: flex; align-items: center; justify-content: center;
-        }
+        .windows { position: absolute; right: 0; top: 100px; width: 30px; height: 180px; background: linear-gradient(to bottom, #e1f5fe, #b3e5fc); border-radius: 5px 0 0 5px; border: 3px solid #3e2723; border-right: none; box-shadow: -2px 2px 5px rgba(0,0,0,0.2); z-index: 10; }
+        .windows::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: #3e2723; }
+        .windows::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #3e2723; }
+        .windows-label { position: absolute; right: 40px; top: 70px; font-size: 11px; font-weight: bold; color: #4e342e; transform: rotate(90deg); white-space: nowrap; background: rgba(255,255,255,0.9); padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc; z-index: 11;}
 
-        .door { position: absolute; left: 0; top: 120px; width: 25px; height: 80px; background: #8d6e63; border-radius: 0 5px 5px 0; border: 3px solid #4e342e; border-left: none; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
-        .door::after { content: "Door"; position: absolute; left: 35px; top: 30px; font-size: 11px; font-weight: bold; color: #4e342e; background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 3px; }
-        
-        .windows { position: absolute; right: 0; top: 100px; width: 25px; height: 160px; background: #b3e5fc; border-radius: 5px 0 0 5px; border: 3px solid #4e342e; border-right: none; box-shadow: -2px 2px 5px rgba(0,0,0,0.2); }
-        .windows::after { content: "Windows"; position: absolute; right: 35px; top: 60px; font-size: 11px; font-weight: bold; color: #4e342e; transform: rotate(90deg); white-space: nowrap; background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 3px; }
+        .blackboard { background: #1b5e20; color: white; text-align: center; padding: 10px; font-weight: bold; width: 60%; margin: 0 auto; border: 6px solid #8d6e63; border-radius: 4px; margin-bottom: 15px; font-size: 18px; letter-spacing: 2px; box-shadow: 0 4px 8px rgba(0,0,0,0.3); z-index: 5; }
+        .teachers-desk { background: #8d6e63; color: white; border: 2px solid #4e342e; width: 120px; height: 40px; margin: 0 auto 30px auto; text-align: center; font-size: 11px; font-weight: bold; border-radius: 4px; box-shadow: 0 4px 0 #4e342e; display: flex; align-items: center; justify-content: center; z-index: 5; }
 
-        .desks-grid { display: flex; justify-content: space-evenly; gap: 10px; margin: 0 15px; }
-        .desk-column { display: flex; flex-direction: column; gap: 12px; }
-        
+        /* Grid ya Madawati */
+        .desks-grid { display: flex; justify-content: space-evenly; gap: 10px; margin: 0 15px; flex: 1; }
+        .desk-column { display: flex; flex-direction: column; gap: 15px; flex: 1; align-items: center; z-index: 5; }
+        .col-down { justify-content: flex-start; }
+        .col-up { flex-direction: column-reverse; justify-content: flex-start; }
+
+        /* Muonekano wa Desk (3D Effect) */
         .desk { 
-            width: 65px; height: 55px; border-radius: 6px; display: flex; flex-direction: column;
-            justify-content: center; align-items: center; font-size: 12px; font-weight: 800; text-align: center; 
-            box-shadow: 0 4px 0 rgba(0,0,0,0.2), 0 6px 10px rgba(0,0,0,0.1); transition: 0.2s;
+            position: relative; width: 70px; height: 60px; border-radius: 6px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; font-weight: 800; text-align: center; 
+            border: 2px solid rgba(255,255,255,0.8); box-shadow: 0 6px 0 rgba(0,0,0,0.3), 0 8px 10px rgba(0,0,0,0.2); transition: 0.2s;
         }
+        .desk::after { content: ''; position: absolute; bottom: -6px; left: 15%; right: 15%; height: 6px; background: #444; border-radius: 0 0 4px 4px; z-index: -1; }
+
         .col-even .desk { background: linear-gradient(135deg, #ffd54f, #ffb300); color: #4e342e; } 
         .col-odd .desk { background: linear-gradient(135deg, #ff8a65, #f4511e); color: white; } 
-        .desk .sn-text { font-size: 11px; font-weight: 800; margin-bottom: 0px; line-height: 1.1;}
-        .desk .num-text { font-size: 14px; font-weight: 900; line-height: 1.1;}
+        
+        .desk .sn-text { font-size: 11px; margin-bottom: 2px; opacity: 0.9;}
+        .desk .num-text { font-size: 16px; line-height: 1;}
 
-        .signature-area { display: flex; justify-content: space-between; margin-top: 20px; font-size: 12px; padding: 0 15px; color: #333; font-weight: 600;}
+        .signature-area { display: flex; justify-content: space-between; margin-top: 20px; font-size: 12px; padding: 10px 15px; color: #333; font-weight: 600; background: white; border-radius: 0 0 8px 8px; }
 
         /* ========================================================= */
-        /* CSS ZA KUTUMIKA KWENYE KUPRINT (PORTRAIT A4)              */
+        /* CSS ZA KUTUMIKA KWENYE KUPRINT (A4 PORTRAIT)              */
         /* ========================================================= */
         @media print {
             @page { size: A4 portrait; margin: 0.2cm; }
@@ -106,32 +110,36 @@
 
             .classroom { 
                 flex: 1; display: flex; flex-direction: column;
-                border-width: 6px; border-color: #5d4037; padding: 5mm 8mm; margin: 0;
+                border-width: 6px; border-color: #5d4037; padding: 10mm 15mm; margin: 0;
                 background: #fdfbf7; background-image: radial-gradient(#e0e0e0 1px, transparent 1px); background-size: 20px 20px;
             }
 
-            .blackboard { margin: 0 auto 4mm auto; padding: 2mm; font-size: 14pt; width: 50%; border-width: 4px; border-color: #8d6e63; }
-            .teachers-desk { margin: 0 auto 5mm auto; height: 8mm; font-size: 10pt; border: 2px solid #4e342e; background: #8d6e63 !important; color: white; }
+            .blackboard { margin: 0 auto 5mm auto; padding: 3mm; font-size: 14pt; width: 50%; border-width: 4px; border-color: #8d6e63; }
+            .teachers-desk { margin: 0 auto 8mm auto; height: 10mm; font-size: 10pt; border: 2px solid #4e342e; background: #8d6e63 !important; color: white; }
             
-            .door { display: block; top: 100px; width: 20px; height: 70px; border-width: 2px; } 
-            .door::after { font-size: 9pt; left: 25px; }
-            .windows { display: block; top: 80px; width: 20px; height: 130px; border-width: 2px; }
-            .windows::after { font-size: 9pt; right: 25px; }
+            /* Mlango na Dirisha kwenye Print */
+            .door { display: block !important; top: 100px; width: 20px; height: 70px; border-width: 2px; } 
+            .door-label { display: block !important; left: 25px; }
+            .windows { display: block !important; top: 80px; width: 20px; height: 130px; border-width: 2px; }
+            .windows-label { display: block !important; right: 25px; }
 
-            .desks-grid { flex: 1; display: flex; justify-content: space-evenly; width: 100%; margin: 0; gap: 3mm; }
-            .desk-column { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; height: 100%; gap: 2mm; }
+            .desks-grid { flex: 1; display: flex; justify-content: space-evenly; width: 100%; margin: 0; gap: 5mm; }
+            .desk-column { flex: 1; display: flex; flex-direction: column; gap: 3mm; height: 100%; }
+            
+            .col-down { justify-content: flex-start !important; }
+            .col-up { flex-direction: column-reverse !important; justify-content: flex-start !important; }
 
-            .desk { flex: 1; width: 100%; height: auto; min-height: 20mm; box-shadow: 0 3px 0 rgba(0,0,0,0.2); border: none; border-radius: 4px; }
-            .col-even .desk { background: linear-gradient(135deg, #ffd54f, #ffb300) !important; color: #4e342e !important; } 
-            .col-odd .desk { background: linear-gradient(135deg, #ff8a65, #f4511e) !important; color: white !important; } 
+            /* Desk kwenye print */
+            .desk { flex: 0 0 auto; width: 100%; height: auto; min-height: 18mm; border: 2px solid white; box-shadow: 0 4px 0 rgba(0,0,0,0.3) !important; border-radius: 6px; }
+            .desk::after { display: none; }
 
-            .desk .sn-text { font-size: 20pt !important; font-weight: 900 !important; margin-bottom: 1mm; line-height: 1; }
-            .desk .num-text { font-size: 20pt !important; font-weight: 900 !important; line-height: 1; }
+            .desk .sn-text { font-size: 14pt !important; font-weight: 900 !important; margin-bottom: 1mm; }
+            .desk .num-text { font-size: 18pt !important; font-weight: 900 !important; }
 
-            /* Ficha nafasi zilizobaki tupu kwenye print */
-            .desk.empty { visibility: hidden !important; border: none !important; background: transparent !important; box-shadow: none !important; }
-
-            .signature-area { margin-top: 4mm; padding: 0 10mm; font-size: 11pt; flex-shrink: 0; }
+            .signature-area { 
+                margin-top: 0; padding: 5mm 10mm; font-size: 11pt; 
+                flex-shrink: 0; border-top: 2px solid #ccc; 
+            }
         }
     </style>
 </head>
@@ -153,10 +161,7 @@
                 <div class="input-control">
                     <label>Chagua Test</label>
                     <select id="set-test">
-                        <option value="Test1">Test 1</option>
-                        <option value="Test2">Test 2</option>
-                        <option value="Midterm">Midterm</option>
-                        <option value="Exam">Exam</option>
+                        <option value="Test1">Test 1</option><option value="Test2">Test 2</option><option value="Midterm">Midterm</option><option value="Exam">Exam</option>
                     </select>
                 </div>
                 <div class="input-control">
@@ -169,11 +174,11 @@
                 </div>
                 <div class="input-control">
                     <label>Jumla ya Wanafunzi</label>
-                    <input type="number" id="set-total-students" value="40">
+                    <input type="number" id="set-total-students" value="150">
                 </div>
                 <div class="input-control">
                     <label>Idadi ya Vyumba (Madarasa)</label>
-                    <input type="number" id="set-total-rooms" value="1">
+                    <input type="number" id="set-total-rooms" value="4">
                 </div>
             </div>
             <button class="btn btn-primary" onclick="generateSeatingPlan()">
@@ -199,14 +204,12 @@
 
         window.onload = async function() {
             try {
-                // 1. Chukua Jina la Shule na Reg No kutoka Tools Page (Settings)
                 const infoDoc = await getDoc(doc(db, "settings", "general"));
                 if(infoDoc.exists()) {
                     setupData.regNo = infoDoc.data().schoolRegNo || "S.0000";
                     setupData.schoolName = infoDoc.data().schoolName || "KAIZA SCHOOL";
                 }
 
-                // 2. Chukua Madarasa kutoka Settings Lists
                 const listsDoc = await getDoc(doc(db, "settings", "lists"));
                 if(listsDoc.exists()) {
                     setupData.classes = listsDoc.data().classes || ["FormOne", "FormTwo", "FormThree", "FormFour"];
@@ -214,24 +217,19 @@
                     setupData.classes = ["FormOne", "FormTwo", "FormThree", "FormFour"];
                 }
 
-                // 3. Jaza Dropdown ya Kidato
                 const formSelect = document.getElementById('set-form');
                 formSelect.innerHTML = '';
                 setupData.classes.forEach(c => {
                     formSelect.innerHTML += `<option value="${c}">${c.replace("Form", "Form ")}</option>`;
                 });
 
-                // 4. Weka Tarehe ya Leo
                 const today = new Date();
                 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
                 document.getElementById('set-date').value = months[today.getMonth()] + " " + today.getFullYear();
 
-                // 5. Tengeneza Mpango Mara Moja
-                generateSeatingPlan();
+                generateSeatingPlan(); 
 
-            } catch(err) {
-                alert("Kosa la kupata data: " + err.message);
-            }
+            } catch(err) { alert("Kosa la kupata data: " + err.message); }
         };
 
         window.generateSeatingPlan = function() {
@@ -243,8 +241,7 @@
             const totalRooms = parseInt(document.getElementById('set-total-rooms').value) || 1;
 
             if(totalStudents <= 0 || totalRooms <= 0) {
-                alert('Jaza idadi sahihi ya wanafunzi na vyumba.');
-                return;
+                alert('Jaza idadi sahihi ya wanafunzi na vyumba.'); return;
             }
 
             const basePerRoom = Math.floor(totalStudents / totalRooms);
@@ -267,61 +264,43 @@
                     colCounts.push(baseCol + (c < remCol ? 1 : 0));
                 }
 
-                let maxRowsInRoom = Math.max.apply(null, colCounts);
                 let colsHtml = "";
-                let isDown = true;
-
                 for (let c = 0; c < 5; c++) {
                     let numDesks = colCounts[c];
-                    let colClass = (c % 2 === 0) ? 'col-odd' : 'col-even';
-                    let desksInThisCol = [];
+                    let isDown = (c % 2 === 0); 
+                    let colClass = isDown ? 'col-down' : 'col-up';
+                    let bgClass = (c % 2 === 0) ? 'col-odd' : 'col-even';
 
-                    if (isDown) {
-                        for (let d = 0; d < numDesks; d++) { desksInThisCol.push(currentStudentNum++); }
-                    } else {
-                        for (let d = 0; d < numDesks; d++) { desksInThisCol.push(currentStudentNum++); }
-                        desksInThisCol.reverse(); // Snake numbering
-                    }
-
-                    // Jaza nafasi zilizobaki kwa EMPTY ili grid ishike vizuri
-                    for (let e = numDesks; e < maxRowsInRoom; e++) {
-                        desksInThisCol.push("EMPTY");
-                    }
-
-                    let colHtml = '<div class="desk-column ' + colClass + '">';
-                    for (let k = 0; k < desksInThisCol.length; k++) {
-                        if (desksInThisCol[k] === "EMPTY") {
-                            colHtml += '<div class="desk empty"></div>';
-                        } else {
-                            let formattedNum = ("0000" + desksInThisCol[k]).slice(-4);
-                            colHtml += '<div class="desk"><span class="sn-text">' + setupData.regNo + '</span><span class="num-text">' + formattedNum + '</span></div>';
-                        }
-                    }
-                    colHtml += '</div>';
+                    let colHtml = `<div class="desk-column ${bgClass} ${colClass}">`;
                     
+                    for (let d = 0; d < numDesks; d++) {
+                        let formattedNum = ("0000" + currentStudentNum++).slice(-4);
+                        colHtml += `<div class="desk"><span class="sn-text">${setupData.regNo}</span><span class="num-text">${formattedNum}</span></div>`;
+                    }
+                    
+                    colHtml += '</div>';
                     colsHtml += colHtml;
-                    isDown = !isDown;
                 }
 
                 let roomHtml = 
-                    '<div class="room-wrapper">' +
-                        '<div class="school-banner">' +
-                            '<h1>' + setupData.schoolName + '</h1>' +
-                            '<h2>' + form.replace("Form", "Form ") + ' ' + test + ' Examination</h2>' +
-                            '<p>Examination done on ' + date + '</p>' +
-                        '</div>' +
-                        '<div class="classroom">' +
-                            '<div class="blackboard">Blackboard</div>' +
-                            '<div class="teachers-desk">Teacher\'s Desk</div>' +
-                            '<div class="door"></div>' +
-                            '<div class="windows"></div>' +
-                            '<div class="desks-grid">' + colsHtml + '</div>' +
-                        '</div>' +
-                        '<div class="signature-area">' +
-                            '<div><strong>Invigilator Name:</strong> ________________________</div>' +
-                            '<div><strong>Invigilator Signature:</strong> ________________________</div>' +
-                        '</div>' +
-                    '</div>';
+                    `<div class="room-wrapper">
+                        <div class="school-banner">
+                            <h1>${setupData.schoolName}</h1>
+                            <h2>${form.replace("Form", "Form ")} ${test} Examination - Room ${r + 1}</h2>
+                            <p>Examination done on ${date} | Jumla: ${roomStudents} Wanafunzi</p>
+                        </div>
+                        <div class="classroom">
+                            <div class="blackboard">Blackboard</div>
+                            <div class="teachers-desk">Teacher's Desk</div>
+                            <div class="door"><div class="door-label">Door</div></div>
+                            <div class="windows"><div class="windows-label">Windows</div></div>
+                            <div class="desks-grid">${colsHtml}</div>
+                        </div>
+                        <div class="signature-area">
+                            <div><strong>Invigilator Name:</strong> ________________________</div>
+                            <div><strong>Invigilator Signature:</strong> ________________________</div>
+                        </div>
+                    </div>`;
 
                 outputHtml += roomHtml;
             }
