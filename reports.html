@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matokeo ya Mtihani (Matrix) - Kaiza School</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; margin: 0; padding: 20px; font-size: 13px; }
+        .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .header a { color: white; font-size: 20px; text-decoration: none; }
+        .header h2 { margin: 0; font-size: 18px; }
+        
+        .filters { background: white; padding: 15px; border-radius: 10px; display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .filter-group { display: flex; flex-direction: column; flex: 1; min-width: 150px; }
+        .filter-group label { font-size: 12px; font-weight: bold; color: #666; margin-bottom: 5px; }
+        .filters select { padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #f9f9f9; }
+        
+        .btn-group { display: flex; gap: 10px; }
+        .btn-load { padding: 10px 20px; background: #001f5c; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-print { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        .table-container { background: white; border-radius: 10px; overflow-x: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.05); max-height: 75vh; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 13px; white-space: nowrap; }
+        th { background-color: #001f5c; color: white; font-weight: bold; position: sticky; top: 0; z-index: 10; text-align: center; }
+        th.name-col { text-align: left; }
+        
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #f1f1f1; }
+        
+        .sn-col { background-color: #e6f0ff; font-weight: bold; color: #001f5c; text-align: center; }
+        .name-col { font-weight: bold; color: #333; }
+        .subject-col { text-align: center; font-weight: bold; color: #0056b3; }
+        .subject-col.empty { color: #ccc; font-weight: normal; }
+        
+        /* Print Settings */
+        @media print {
+            body { background: white; padding: 0; }
+            .header, .filters, .btn-group { display: none; }
+            .table-container { box-shadow: none; border: none; overflow: visible; max-height: none; }
+            th { background-color: #001f5c !important; color: white !important; -webkit-print-color-adjust: exact; }
+            td, th { border: 1px solid #000; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="header">
+        <a href="dashboard.html">←</a>
+        <div><h2>Matokeo ya Mtihani (Matrix View)</h2></div>
+    </div>
+
+    <!-- Vichujio -->
+    <div class="filters">
+        <div class="filter-group">
+            <label>Chagua Kidato</label>
+            <select id="filterClass">
+                <option value="">-- Chagua --</option>
+                <!-- Itajazwa na JS kutoka Tools -->
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Chagua Mkondo</label>
+            <select id="filterStream">
+                <option value="All">Wote (All)</option>
+                <option value="A">Mkondo A</option>
+                <option value="B">Mkondo B</option>
+                <option value="C">Mkondo C</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Chagua Mtihani</label>
+            <select id="filterTest">
+                <option value="Test1">Test 1</option>
+                <option value="Test2">Test 2</option>
+                <option value="Midterm">Midterm</option>
+                <option value="Exam">Exam</option>
+            </select>
+        </div>
+        <div class="btn-group" style="align-items: flex-end;">
+            <button class="btn-load" onclick="loadResults()">🔍 Angalia</button>
+            <button class="btn-print" onclick="window.print()">🖨️ Print / PDF</button>
+        </div>
+    </div>
+
+    <!-- Jedwali -->
+    <div class="table-container">
+        <table id="resultsTable">
+            <thead>
+                <tr id="tableHead">
+                    <th>S/N</th>
+                    <th class="name-col">Name</th>
+                    <th>Sex</th>
+                    <th>Stream</th>
+                    <!-- Subjects zitaongezwa hapa kwa JavaScript -->
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="15" style="text-align:center; padding: 30px; color:#666;">Chagua vigezo hapo juu kisha bonyeza "Angalia"</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let dynamicSubjects = []; // Hapa tutahifadhi masomo kutoka Tools
+
+        // 1. Pakia Madarasa na Masomo Mwanzo
+        async function initPage() {
+            try {
+                const listsDoc = await getDoc(doc(db, "settings", "lists"));
+                if(listsDoc.exists()) {
+                    const data = listsDoc.data();
+                    const classes = data.classes || ["FormOne", "FormTwo", "FormThree", "FormFour"];
+                    dynamicSubjects = data.subjects || []; // Hizi ndio masomo yote
+
+                    const classSelect = document.getElementById('filterClass');
+                    classes.forEach(c => { classSelect.innerHTML += `<option value="${c}">${c}</option>`; });
+                }
+            } catch (error) {
+                console.error("Kosa la kupata settings: ", error);
+            }
+        }
+
+        // 2. Kazi ya Kuonyesha Matokeo
+        window.loadResults = async function() {
+            const selectedClass = document.getElementById('filterClass').value;
+            const selectedStream = document.getElementById('filterStream').value;
+            const selectedTest = document.getElementById('filterTest').value;
+            
+            if(!selectedClass) { alert("Tafadhali chagua Kidato kwanza."); return; }
+
+            const tableHead = document.getElementById('tableHead');
+            const tableBody = document.getElementById('tableBody');
+            
+            tableBody.innerHTML = "<tr><td colspan='15' style='text-align:center; padding:20px;'>Inatafuta data...</td></tr>";
+            
+            try {
+                // A. Jenga Vichwa vya Jedwali (Table Headers)
+                tableHead.innerHTML = `<th>S/N</th><th class="name-col">Name</th><th>Sex</th><th>Stream</th>`;
+                dynamicSubjects.forEach(sub => { tableHead.innerHTML += `<th>${sub}</th>`; });
+
+                // B. Pata Wanafunzi
+                const studentsRef = collection(db, "students");
+                let qStudents = query(studentsRef, where("kidato", "==", selectedClass));
+                if(selectedStream !== "All") {
+                    qStudents = query(studentsRef, where("kidato", "==", selectedClass), where("mkondo", "==", selectedStream));
+                }
+                
+                const studentsSnap = await getDocs(qStudents);
+                let studentsList = [];
+                studentsSnap.forEach(doc => { studentsList.push({ id: doc.id, ...doc.data() }); });
+                
+                // Panga wanafunzi (Wasichana kwanza, kisha Alfabeti)
+                studentsList.sort((a, b) => { 
+                    if (a.jinsia !== b.jinsia) return a.jinsia === 'F' ? -1 : 1; 
+                    return a.jina.localeCompare(b.jina); 
+                });
+
+                // C. Pata Alama za Mtihani Husika
+                const scoresRef = collection(db, "scores");
+                const qScores = query(
+                    scoresRef, 
+                    where("kidato", "==", selectedClass), 
+                    where("mtihani", "==", selectedTest)
+                );
+                const scoresSnap = await getDocs(qScores);
+                
+                // Hifadhi alama kwa mtindo huu: scoresMap[studentId][subject] = score
+                let scoresMap = {};
+                scoresSnap.forEach(doc => {
+                    const data = doc.data();
+                    if(!scoresMap[data.studentId]) scoresMap[data.studentId] = {};
+                    scoresMap[data.studentId][data.somo] = data.alama;
+                });
+
+                // D. Jenga Mistari (Rows)
+                tableBody.innerHTML = "";
+                if(studentsList.length === 0) { 
+                    tableBody.innerHTML = `<tr><td colspan='${dynamicSubjects.length + 4}' style='text-align:center; padding:20px;'>Hakuna wanafunzi kwenye kigezo hiki.</td></tr>`; 
+                    return; 
+                }
+
+                let counter = 1;
+                studentsList.forEach((student) => {
+                    const row = document.createElement('tr');
+                    
+                    let html = `
+                        <td class="sn-col">${counter}</td>
+                        <td class="name-col">${student.jina}</td>
+                        <td>${student.jinsia === 'F' ? 'F' : 'M'}</td>
+                        <td>${student.mkondo}</td>
+                    `;
+                    counter++;
+                    
+                    // Weka alama za kila somo
+                    dynamicSubjects.forEach(sub => {
+                        // Tafuta alama. Kama haipo, weka alama ya '-'
+                        const score = scoresMap[student.id] && scoresMap[student.id][sub] !== undefined ? scoresMap[student.id][sub] : "-";
+                        html += `<td class="subject-col ${score === '-' ? 'empty' : ''}">${score}</td>`;
+                    });
+                    
+                    row.innerHTML = html;
+                    tableBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error(error);
+                tableBody.innerHTML = "<tr><td colspan='15' style='text-align:center; color:red;'>Kuna kosa limetokea. Hakikisha una intaneti.</td></tr>";
+            }
+        }
+
+        initPage();
+    </script>
+</body>
+</html>
