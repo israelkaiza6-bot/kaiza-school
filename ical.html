@@ -6,7 +6,7 @@
     <title>ICAL - Kaiza School</title>
     <style>
         body { font-family: 'Times New Roman', Times, serif; background: #eef2f5; padding: 20px; margin: 0; font-size: 12px; }
-        .controls { background: white; padding: 15px; border-radius: 10px; display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .controls { background: white; padding: 15px; border-radius: 10px; display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-wrap: wrap; }
         .controls select, .controls button { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; }
         .controls button { background: #001f5c; color: white; font-weight: bold; cursor: pointer; border: none; }
         
@@ -38,13 +38,14 @@
             <option value="All">Stream Zote</option><option value="A">Stream A</option><option value="B">Stream B</option><option value="C">Stream C</option>
         </select>
         <button onclick="window.print()">🖨️ Print / PDF</button>
+        <a href="dashboard.html" style="padding:10px; background:#666; color:white; text-decoration:none; border-radius:6px; font-weight:bold;">← Rudi</a>
     </div>
 
     <div class="print-area">
         <div class="header-text">
             <h2>PRIME MINISTER'S OFFICE</h2>
             <h3>REGIONAL ADMINISTRATION AND LOCAL GOVERNMENT</h3>
-            <h3 id="schoolNameDisplay">KIDAHWE SECONDARY SCHOOL</h3>
+            <h3 id="schoolNameDisplay">KAIZA SCHOOL</h3>
             <h2><span style="background:#ffcc00; padding:2px 10px; border-radius:10px;" id="classDisplay">Form One</span></h2>
             <h3>INDIVIDUAL CANDIDATE ASSESSMENT LIST (ICAL)</h3>
         </div>
@@ -82,6 +83,7 @@
                 const infoDoc = await getDoc(doc(db, "settings", "general"));
                 if(infoDoc.exists()) document.getElementById('schoolNameDisplay').innerText = infoDoc.data().schoolName || "SCHOOL NAME";
 
+                // Pata Wanafunzi kulingana na Kidato
                 let q = query(collection(db, "students"), where("kidato", "==", selectedClass));
                 if(selectedStream !== "All") q = query(collection(db, "students"), where("kidato", "==", selectedClass), where("mkondo", "==", selectedStream));
                 
@@ -105,6 +107,7 @@
                 });
             } catch (error) { console.error(error); }
         }
+        // Tengeneza mwanzo
         generateICAL();
     </script>
 </body>
