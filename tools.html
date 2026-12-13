@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mipangilio (Tools) - Kaiza School</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; padding: 20px; margin: 0; }
+        .header { background-color: #001f5c; color: white; padding: 15px 20px; display: flex; align-items: center; gap: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .header a { color: white; font-size: 20px; text-decoration: none; }
+        
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card h3 { margin-top: 0; color: #001f5c; border-bottom: 2px solid #ffcc00; padding-bottom: 10px; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 12px; font-weight: bold; color: #555; margin-bottom: 5px; }
+        .form-group input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .full-width { grid-column: span 2; }
+        
+        .btn-save { background: #001f5c; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; width: 100%; }
+        .btn-save:hover { background: #003399; }
+
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; margin-bottom: 8px; }
+        .list-item span { font-weight: bold; color: #333; }
+        .btn-delete { background: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        
+        .alert { padding: 10px; background: #e6f9e6; color: #28a745; border-radius: 8px; display: none; margin-bottom: 15px; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="dashboard.html">←</a>
+        <div><h2>Mipangilio ya Mfumo</h2></div>
+    </div>
+
+    <div id="accessDenied" style="display:none; text-align:center; color:red; font-weight:bold; margin-top:50px;">
+        Ni Admin pekee anayeruhusiwa kuingia hapa.
+    </div>
+
+    <div id="toolsContent" style="display:none;">
+        <div class="alert" id="successAlert">Mabadiliko yamehifadhiwa!</div>
+
+        <!-- SEHEMU 1: TAARIFA ZA SHULE -->
+        <div class="card">
+            <h3>1. Taarifa za Shule (Kwa Ajili ya Report Card)</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Jina la Shule:</label>
+                    <input type="text" id="schoolNameInput" placeholder="Mfano: KIDAHWE SECONDARY SCHOOL">
+                </div>
+                <div class="form-group">
+                    <label>Halmshauri / Wilaya:</label>
+                    <input type="text" id="districtInput" placeholder="Mfano: KIGOMA DISTRICT COUNCIL">
+                </div>
+                <div class="form-group">
+                    <label>Namba ya Simu:</label>
+                    <input type="text" id="phoneInput" placeholder="Mfano: 0715975553">
+                </div>
+                <div class="form-group">
+                    <label>Barua Pepe (Email):</label>
+                    <input type="text" id="emailInput" placeholder="Mfano: shule@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>S.L.P (P.O.BOX):</label>
+                    <input type="text" id="poboxInput" placeholder="Mfano: 84">
+                </div>
+                <div class="form-group">
+                    <label>Mwaka wa Masomo:</label>
+                    <input type="text" id="yearInput" placeholder="Mfano: 2026">
+                </div>
+                <div class="form-group">
+                    <label>Muhula (Term):</label>
+                    <input type="text" id="termInput" placeholder="Mfano: TERM TWO">
+                </div>
+            </div>
+            <button class="btn-save" onclick="saveSchoolInfo()">HIFADHI TAARIFA ZA SHULE</button>
+        </div>
+
+        <!-- SEHEMU 2: MADARASA -->
+        <div class="card">
+            <h3>2. Madarasa (Kidato)</h3>
+            <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <input type="text" id="newClass" placeholder="Andika Kidato (Mfano: FormFive)" style="flex:1; padding:10px; border:1px solid #ccc; border-radius:6px;">
+                <button onclick="addClass()" style="padding:10px 15px; background:#001f5c; color:white; border:none; border-radius:6px; font-weight:bold;">+</button>
+            </div>
+            <div id="classesList"></div>
+        </div>
+
+        <!-- SEHEMU 3: MASOMO -->
+        <div class="card">
+            <h3>3. Masomo</h3>
+            <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <input type="text" id="newSubject" placeholder="Andika Somo (Mfano: Computer Science)" style="flex:1; padding:10px; border:1px solid #ccc; border-radius:6px;">
+                <button onclick="addSubject()" style="padding:10px 15px; background:#001f5c; color:white; border:none; border-radius:6px; font-weight:bold;">+</button>
+            </div>
+            <div id="subjectsList"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDQee3cEqOhsmDLghpOgaTUapGGZMcZMRk", authDomain: "kaiza-school-management.firebaseapp.com", projectId: "kaiza-school-management", storageBucket: "kaiza-school-management.firebasestorage.app", messagingSenderId: "899304395068", appId: "1:899304395068:web:bd50691eaf4a56225b4e39" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let currentClasses = [];
+        let currentSubjects = [];
+
+        // Ulinzi wa Admin
+        const role = localStorage.getItem('roleYaMtumiaji');
+        if(role !== 'Admin') {
+            document.getElementById('accessDenied').style.display = 'block';
+        } else {
+            document.getElementById('toolsContent').style.display = 'block';
+            loadData();
+        }
+
+        async function loadData() {
+            try {
+                // 1. Pakia Taarifa za Shule
+                const schoolDoc = await getDoc(doc(db, "settings", "general"));
+                if(schoolDoc.exists()) {
+                    const data = schoolDoc.data();
+                    document.getElementById('schoolNameInput').value = data.schoolName || "";
+                    document.getElementById('districtInput').value = data.district || "";
+                    document.getElementById('phoneInput').value = data.phone || "";
+                    document.getElementById('emailInput').value = data.email || "";
+                    document.getElementById('poboxInput').value = data.pobox || "";
+                    document.getElementById('yearInput').value = data.currentYear || "";
+                    document.getElementById('termInput').value = data.currentTerm || "";
+                }
+
+                // 2. Pakia Madarasa na Masomo
+                const listsDoc = await getDoc(doc(db, "settings", "lists"));
+                if(listsDoc.exists()) {
+                    const data = listsDoc.data();
+                    currentClasses = data.classes || ["FormOne", "FormTwo", "FormThree", "FormFour"];
+                    currentSubjects = data.subjects || ["Business Studies", "Geography", "Kiswahili", "Mathematics", "English", "Civics/HTM", "History", "Physics", "Chemistry", "Biology", "EDK"];
+                } else {
+                    currentClasses = ["FormOne", "FormTwo", "FormThree", "FormFour"];
+                    currentSubjects = ["Business Studies", "Geography", "Kiswahili", "Mathematics", "English", "Civics/HTM", "History", "Physics", "Chemistry", "Biology", "EDK"];
+                    await saveListsToDb();
+                }
+                renderUI();
+            } catch (error) { console.error(error); }
+        }
+
+        async function saveListsToDb() {
+            await setDoc(doc(db, "settings", "lists"), { classes: currentClasses, subjects: currentSubjects });
+            showAlert();
+        }
+
+        window.saveSchoolInfo = async function() {
+            const info = {
+                schoolName: document.getElementById('schoolNameInput').value,
+                district: document.getElementById('districtInput').value,
+                phone: document.getElementById('phoneInput').value,
+                email: document.getElementById('emailInput').value,
+                pobox: document.getElementById('poboxInput').value,
+                currentYear: document.getElementById('yearInput').value,
+                currentTerm: document.getElementById('termInput').value
+            };
+            // Tunahifadhi kwenye settings/general (tuliyotumia mwanzo kwa jina la shule)
+            await setDoc(doc(db, "settings", "general"), info, { merge: true });
+            showAlert();
+        }
+
+        function renderUI() {
+            const classDiv = document.getElementById('classesList');
+            classDiv.innerHTML = "";
+            currentClasses.forEach((c, index) => {
+                classDiv.innerHTML += `<div class="list-item"><span>${c}</span><button class="btn-delete" onclick="deleteClass(${index})">Futa</button></div>`;
+            });
+
+            const subDiv = document.getElementById('subjectsList');
+            subDiv.innerHTML = "";
+            currentSubjects.forEach((s, index) => {
+                subDiv.innerHTML += `<div class="list-item"><span>${s}</span><button class="btn-delete" onclick="deleteSubject(${index})">Futa</button></div>`;
+            });
+        }
+
+        function showAlert() {
+            const alert = document.getElementById('successAlert');
+            alert.style.display = 'block';
+            setTimeout(() => { alert.style.display = 'none'; }, 2000);
+        }
+
+        window.addClass = async function() {
+            const val = document.getElementById('newClass').value.trim();
+            if(val && !currentClasses.includes(val)) {
+                currentClasses.push(val);
+                document.getElementById('newClass').value = "";
+                await saveListsToDb();
+                renderUI();
+            }
+        }
+        window.deleteClass = async function(index) {
+            if(confirm("Una uhakika?")) {
+                currentClasses.splice(index, 1);
+                await saveListsToDb();
+                renderUI();
+            }
+        }
+
+        window.addSubject = async function() {
+            const val = document.getElementById('newSubject').value.trim();
+            if(val && !currentSubjects.includes(val)) {
+                currentSubjects.push(val);
+                document.getElementById('newSubject').value = "";
+                await saveListsToDb();
+                renderUI();
+            }
+        }
+        window.deleteSubject = async function(index) {
+            if(confirm("Una uhakika?")) {
+                currentSubjects.splice(index, 1);
+                await saveListsToDb();
+                renderUI();
+            }
+        }
+    </script>
+</body>
+  </html>
